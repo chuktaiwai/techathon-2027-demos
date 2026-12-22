@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AccessAudit HK: WCAG 2.1 AA &amp; PDPO Live DOM Scanner</title>
+<style>
+  :root{--bg:#f6f5fa;--card:#fff;--ink:#0f172a;--muted:#475569;--line:#e2dff0;--brand:#6d28d9;--brand2:#4c1d95;--ok:#15803d;--okbg:#dcfce7;--warn:#b45309;--warnbg:#fef3c7;--bad:#b91c1c;--badbg:#fee2e2}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans TC",sans-serif;background:var(--bg);color:var(--ink);line-height:1.5;padding:22px 16px}
+  .wrap{max-width:1160px;margin:0 auto}
+  header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:18px;border-bottom:2px solid var(--brand);padding-bottom:14px}
+  .nav a{color:var(--brand);text-decoration:none;font-weight:600;font-size:.88rem}
+  h1{font-size:1.65rem;color:var(--brand2)}
+  .sub{font-size:.9rem;color:var(--muted)}
+  .btn{border:none;background:var(--brand);color:#fff;padding:8px 14px;border-radius:8px;font-weight:600;cursor:pointer;font-size:.86rem}
+  .btn:hover{background:var(--brand2)}
+  .btn.sec{background:#fff;color:var(--ink);border:1px solid var(--line)}
+  .btn.sec:hover{background:#f3f0ff}
+  .telemetry{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:18px}
+  .kpi{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px}
+  .kpi .lbl{font-size:.76rem;color:var(--muted);text-transform:uppercase;font-weight:700}
+  .kpi .val{font-size:1.5rem;font-weight:800;color:var(--brand2);margin-top:2px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  @media(max-width:900px){.grid{grid-template-columns:1fr}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px;margin-bottom:18px}
+  h2{font-size:1.06rem;margin-bottom:10px}
+  .samples{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+  textarea{width:100%;min-height:175px;border:1px solid var(--line);border-radius:8px;padding:10px;font-family:ui-monospace,Consolas,monospace;font-size:.8rem;resize:vertical}
+  table{width:100%;border-collapse:collapse;font-size:.84rem;margin-top:8px}
+  th,td{border-bottom:1px solid var(--line);padding:7px 6px;text-align:left;vertical-align:top}
+  th{background:#faf9fe;font-weight:700;color:#334155}
+  .badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:.72rem;font-weight:700}
+  .b-ok{background:var(--okbg);color:var(--ok)}
+  .b-warn{background:var(--warnbg);color:var(--warn)}
+  .b-bad{background:var(--badbg);color:var(--bad)}
+  pre{background:#0f172a;color:#e2e8f0;padding:12px;border-radius:8px;font-size:.78rem;overflow:auto;max-height:260px;white-space:pre-wrap}
+  .diff-add{color:#4ade80}
+  .diff-rem{color:#f87171}
+  .actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <div class="nav"><a href="../" data-i18n="back">&larr; Back to Demo Hub</a></div>
+      <h1>AccessAudit HK</h1>
+      <div class="sub" data-i18n="sub">Client-Side DOMParser Scanner · WCAG 2.1 AA Accessibility · HK PDPO Privacy &amp; PICS · One-Click Auto-Fix</div>
+    </div>
+    <div style="display:flex;gap:8px">
+      <button class="btn sec" id="langBtn" onclick="toggleLang()">繁體中文</button>
+      <button class="btn" onclick="downloadReport()" data-i18n="dlBtn">Download Compliance Report (.txt)</button>
+    </div>
+  </header>
+
+  <section class="telemetry">
+    <div class="kpi"><div class="lbl" data-i18n="k1">WCAG 2.1 AA Issues</div><div class="val" id="tWcag">0</div></div>
+    <div class="kpi"><div class="lbl" data-i18n="k2">HK PDPO Privacy Risks</div><div class="val" id="tPdpo">0</div></div>
+    <div class="kpi"><div class="lbl" data-i18n="k3">Auto-Remediated Fixes</div><div class="val" id="tFix">0</div></div>
+    <div class="kpi"><div class="lbl" data-i18n="k4">Compliance Score</div><div class="val" id="tScore">100/100</div></div>
+  </section>
+
+  <div class="grid">
+    <div>
+      <section class="card">
+        <h2 data-i18n="s1">1. Load HK Webpage HTML Sample or Paste Custom HTML</h2>
+        <div class="samples">
+          <button class="btn sec" onclick="loadSample('sme')">HK SME Clinic Portal</button>
+          <button class="btn sec" onclick="loadSample('ngo')">HK Elderly NGO Site</button>
+          <button class="btn sec" onclick="loadSample('school')">HK Secondary School Notice</button>
+        </div>
+        <textarea id="htmlInput"></textarea>
+        <div class="actions">
+          <button class="btn" onclick="runScan()" data-i18n="scanBtn">Scan DOM (WCAG + PDPO)</button>
+          <button class="btn sec" onclick="applyAutoFix()" data-i18n="fixBtn">One-Click Auto-Remediate HTML</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2 data-i18n="s2">2. Detected WCAG 2.1 AA &amp; HK PDPO Findings</h2>
+        <table>
+          <thead><tr><th data-i18n="cCat">Standard</th><th data-i18n="cRule">Issue</th><th data-i18n="cElem">Element / Detail</th></tr></thead>
+          <tbody id="findBody"></tbody>
+        </table>
+      </section>
+    </div>
+
+    <div>
+      <section class="card">
+        <h2 data-i18n="s3">3. Auto-Remediation Diff Summary</h2>
+        <pre id="diffOut">Click "One-Click Auto-Remediate HTML" to generate patch diff.</pre>
+      </section>
+
+      <section class="card">
+        <h2 data-i18n="s4">4. Remediated HTML Output (WCAG 2.1 AA + PDPO Ready)</h2>
+        <pre id="fixedOut"></pre>
+        <div class="actions">
+          <button class="btn sec" onclick="copyFixed()" data-i18n="copyBtn">Copy Fixed HTML</button>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<script>
+const SAMPLES = {
+  sme: `<!DOCTYPE html>
+<html>
+<head>
+  <title>Harbour Dental Clinic HK</title>
+  <script src="https://www.googletagmanager.com/gtag/js?id=G-HK12345"><\/script>
+</head>
+<body>
+  <img src="banner.jpg">
+  <h1>Welcome to Harbour Dental</h1>
+  <h3 style="color:#cccccc;font-size:10px">Book Your Appointment</h3>
+  <form action="/book">
+    <input type="text" name="hkid" placeholder="HKID Number">
+    <input type="email" name="email" placeholder="Email">
+    <button type="submit">Submit</button>
+  </form>
+</body>
+</html>`,
+
+  ngo: `<!DOCTYPE html>
+<html>
+<head>
+  <title>銀齡關懷社區中心</title>
+  <script src="https://connect.facebook.net/en_US/fbevents.js"><\/script>
+</head>
+<body>
+  <img src="elderly-meal.png">
+  <img src="map.png" alt="">
+  <h1>長者送餐服務報名</h1>
+  <h4>填寫聯絡資料</h4>
+  <p style="color:#bbbbbb;font-size:11px">請輸入您的電話及住址</p>
+  <form>
+    <input type="tel" name="phone" placeholder="電話號碼">
+    <button></button>
+  </form>
+</body>
+</html>`,
+
+  school: `<!DOCTYPE html>
+<html lang="zh-Hant-HK">
+<head>
+  <title>九龍東中學家長通告</title>
+</head>
+<body>
+  <h1>2026-27 學年通告</h1>
+  <h2>學生資料更新</h2>
+  <img src="school-crest.png">
+  <form>
+    <label for="sname">學生姓名</label>
+    <input id="sname" type="text" name="student_name">
+    <input type="text" name="parent_mobile" placeholder="家長手機">
+    <button type="submit">提交</button>
+  </form>
+</body>
+</html>`
+};
+
+let lang = "en";
+let lastFindings = [];
+let lastFixedHtml = "";
+let lastDiffs = [];
+
+const I18N = {
+  en: {
+    back: "← Back to Demo Hub", sub: "Client-Side DOMParser Scanner · WCAG 2.1 AA Accessibility · HK PDPO Privacy & PICS · One-Click Auto-Fix",
+    dlBtn: "Download Compliance Report (.txt)", k1: "WCAG 2.1 AA Issues", k2: "HK PDPO Privacy Risks", k3: "Auto-Remediated Fixes", k4: "Compliance Score",
+    s1: "1. Load HK Webpage HTML Sample or Paste Custom HTML", scanBtn: "Scan DOM (WCAG + PDPO)", fixBtn: "One-Click Auto-Remediate HTML",
+    s2: "2. Detected WCAG 2.1 AA & HK PDPO Findings", cCat: "Standard", cRule: "Issue", cElem: "Element / Detail",
+    s3: "3. Auto-Remediation Diff Summary", s4: "4. Remediated HTML Output (WCAG 2.1 AA + PDPO Ready)", copyBtn: "Copy Fixed HTML", langBtn: "繁體中文"
+  },
+  zh: {
+    back: "← 返回示範總覽", sub: "瀏覽器端 DOMParser 掃描器 · WCAG 2.1 AA 無障礙 · 香港私隱條例 PDPO/PICS · 一鍵自動修復",
+    dlBtn: "下載合規報告 (.txt)", k1: "WCAG 2.1 AA 問題數", k2: "香港 PDPO 私隱風險", k3: "已自動修復項目", k4: "合規評分",
+    s1: "1. 載入香港網頁 HTML 樣本或貼上自訂代碼", scanBtn: "掃描 DOM (WCAG + PDPO)", fixBtn: "一鍵自動修復 HTML",
+    s2: "2. 檢測到的 WCAG 2.1 AA 與香港 PDPO 問題", cCat: "標準", cRule: "問題類型", cElem: "元素 / 詳情",
+    s3: "3. 自動修復變更摘要 (Diff)", s4: "4. 修復後 HTML 輸出（符合 WCAG 2.1 AA + PDPO）", copyBtn: "複製修復後 HTML", langBtn: "English"
+  }
+};
+
+function loadSample(k){
+  document.getElementById("htmlInput").value = SAMPLES[k];
+  runScan();
+  applyAutoFix();
+}
+
+function scanDoc(htmlStr){
+  const parser = new DOMParser();
+  const doc = parser.parseFromString(htmlStr, "text/html");
+  const findings = [];
+
+  // 1. lang attribute
+  const htmlEl = doc.documentElement;
+  const langAttr = htmlEl.getAttribute("lang") || "";
+  if (!langAttr || (!/zh-Hant-HK/i.test(langAttr) && !/^en/i.test(langAttr))){
+    findings.push({ std:"WCAG 3.1.1", sev:"bad", type:"wcag", issue:"Missing/Non-HK lang attribute", detail:'<html> lacks lang="zh-Hant-HK" or valid BCP-47 tag.' });
+  }
+
+  // 2. Missing alt text
+  doc.querySelectorAll("img").forEach((img, idx) => {
+    if (!img.hasAttribute("alt")){
+      findings.push({ std:"WCAG 1.1.1", sev:"bad", type:"wcag", issue:"Image missing alt attribute", detail:`<img src="${img.getAttribute("src")||"unknown"}"> (#${idx+1})` });
+    }
+  });
+
+  // 3. Missing form labels
+  doc.querySelectorAll("input,select,textarea").forEach((inp, idx) => {
+    if (inp.type === "hidden" || inp.type === "submit") return;
+    const id = inp.getAttribute("id");
+    const hasLabel = (id && doc.querySelector(`label[for="${id}"]`)) || inp.closest("label") || inp.getAttribute("aria-label");
+    if (!hasLabel){
+      findings.push({ std:"WCAG 1.3.1 / 3.3.2", sev:"bad", type:"wcag", issue:"Form input missing <label>", detail:`<input name="${inp.getAttribute("name")||"field_"+idx}" placeholder="${inp.getAttribute("placeholder")||""}">` });
+    }
+  });
+
+  // 4. Empty button
+  doc.querySelectorAll("button").forEach((btn, idx) => {
+    if (!btn.textContent.trim() && !btn.getAttribute("aria-label")){
+      findings.push({ std:"WCAG 4.1.2", sev:"bad", type:"wcag", issue:"Empty button without accessible name", detail:`<button> #${idx+1} has no text or aria-label.` });
+    }
+  });
+
+  // 5. Heading order jump
+  const headings = Array.from(doc.querySelectorAll("h1,h2,h3,h4,h5,h6"));
+  let prevLvl = 0;
+  headings.forEach(h => {
+    const lvl = parseInt(h.tagName[1], 10);
+    if (prevLvl && lvl > prevLvl + 1){
+      findings.push({ std:"WCAG 1.3.1", sev:"warn", type:"wcag", issue:`Heading level skipped (H${prevLvl} to H${lvl})`, detail:`<${h.tagName.toLowerCase()}>${h.textContent.trim().slice(0,40)}</${h.tagName.toLowerCase()}>` });
+    }
+    prevLvl = lvl;
+  });
+
+  // 6. Low contrast / tiny font heuristics
+  doc.querySelectorAll("[style]").forEach(el => {
+    const st = (el.getAttribute("style") || "").toLowerCase();
+    if (/color\s*:\s*(#ccc|#cccccc|#bbb|#bbbbbb|#ddd|#eee|lightgrey|silver)/i.test(st)){
+      findings.push({ std:"WCAG 1.4.3", sev:"bad", type:"wcag", issue:"Low contrast text color (<4.5:1)", detail:`${el.tagName.toLowerCase()} uses pale inline color (${st}).` });
+    }
+    const fm = st.match(/font-size\s*:\s*(\d+)px/);
+    if (fm && parseInt(fm[1], 10) < 12){
+      findings.push({ std:"WCAG 1.4.4", sev:"warn", type:"wcag", issue:`Small font size (${fm[1]}px < 12px)`, detail:`${el.tagName.toLowerCase()} inline font-size below readable baseline.` });
+    }
+  });
+
+  // 7. HK PDPO: Form collects personal data without PICS notice
+  const hasForm = doc.querySelector("form") !== null;
+  const bodyTxt = doc.body ? doc.body.textContent : "";
+  const hasPics = /(Personal Information Collection Statement|PICS|個人資料收集聲明|PDPO)/i.test(bodyTxt);
+  if (hasForm && !hasPics){
+    findings.push({ std:"HK PDPO DPP1(3)", sev:"bad", type:"pdpo", issue:"Missing PICS Privacy Notice on data form", detail:"Form collects personal data (HKID/phone/email) without Personal Information Collection Statement." });
+  }
+
+  // 8. HK PDPO: Unconsented third-party trackers
+  doc.querySelectorAll("script[src]").forEach(sc => {
+    const src = sc.getAttribute("src") || "";
+    if (/(googletagmanager|google-analytics|fbevents|doubleclick|hotjar)/i.test(src) && sc.getAttribute("type") !== "text/plain"){
+      findings.push({ std:"HK PDPO DPP3", sev:"bad", type:"pdpo", issue:"Unconsented third-party tracker script", detail:`${src} fires before user consent.` });
+    }
+  });
+
+  return { doc, findings };
+}
+
+function runScan(){
+  const raw = document.getElementById("htmlInput").value;
+  const { findings } = scanDoc(raw);
+  lastFindings = findings;
+
+  const wcagCnt = findings.filter(f => f.type === "wcag").length;
+  const pdpoCnt = findings.filter(f => f.type === "pdpo").length;
+  const score = Math.max(0, 100 - wcagCnt * 12 - pdpoCnt * 18);
+
+  document.getElementById("tWcag").textContent = String(wcagCnt);
+  document.getElementById("tPdpo").textContent = String(pdpoCnt);
+  document.getElementById("tScore").textContent = `${score}/100`;
+
+  const tbody = document.getElementById("findBody");
+  if (!findings.length){
+    tbody.innerHTML = `<tr><td><span class="badge b-ok">PASS</span></td><td colspan="2">Zero WCAG 2.1 AA or HK PDPO issues detected.</td></tr>`;
+  } else {
+    tbody.innerHTML = findings.map(f =>
+      `<tr><td><span class="badge b-${f.sev}">${f.std}</span></td><td><strong>${f.issue}</strong></td><td><code>${escapeHtml(f.detail)}</code></td></tr>`
+    ).join("");
+  }
+}
+
+function applyAutoFix(){
+  const raw = document.getElementById("htmlInput").value;
+  const { doc } = scanDoc(raw);
+  const diffs = [];
+
+  if (!doc.documentElement.getAttribute("lang")){
+    doc.documentElement.setAttribute("lang", "zh-Hant-HK");
+    diffs.push('+ Added lang="zh-Hant-HK" on <html>');
+  }
+
+  doc.querySelectorAll("img").forEach((img, idx) => {
+    if (!img.hasAttribute("alt")){
+      const name = (img.getAttribute("src") || "image").replace(/\.[^.]+$/,"").replace(/[-_]/g," ");
+      img.setAttribute("alt", `Descriptive image: ${name}`);
+      diffs.push(`+ Added alt="Descriptive image: ${name}" on <img> #${idx+1}`);
+    }
+  });
+
+  doc.querySelectorAll("input,select,textarea").forEach((inp, idx) => {
+    if (inp.type === "hidden" || inp.type === "submit") return;
+    const id = inp.getAttribute("id") || `field_${inp.getAttribute("name") || idx}`;
+    if (!doc.querySelector(`label[for="${id}"]`) && !inp.closest("label")){
+      inp.setAttribute("id", id);
+      const lbl = doc.createElement("label");
+      lbl.setAttribute("for", id);
+      lbl.textContent = (inp.getAttribute("placeholder") || inp.getAttribute("name") || "Input") + ": ";
+      inp.parentNode.insertBefore(lbl, inp);
+      diffs.push(`+ Inserted <label for="${id}"> before <input>`);
+    }
+  });
+
+  doc.querySelectorAll("button").forEach((btn, idx) => {
+    if (!btn.textContent.trim() && !btn.getAttribute("aria-label")){
+      btn.setAttribute("aria-label", "Submit Form");
+      btn.textContent = "提交 / Submit";
+      diffs.push(`+ Added accessible label on empty <button> #${idx+1}`);
+    }
+  });
+
+  doc.querySelectorAll("[style]").forEach(el => {
+    let st = el.getAttribute("style") || "";
+    if (/color\s*:\s*(#ccc|#cccccc|#bbb|#bbbbbb|#ddd|#eee)/i.test(st)){
+      st = st.replace(/color\s*:\s*[^;]+/i, "color:#1e293b");
+      el.setAttribute("style", st);
+      diffs.push(`+ Upgraded pale text color to #1e293b (contrast > 12:1) on <${el.tagName.toLowerCase()}>`);
+    }
+    if (/font-size\s*:\s*\d+px/i.test(st)){
+      st = st.replace(/font-size\s*:\s*(\d+)px/i, (_, n) => parseInt(n,10) < 14 ? "font-size:16px" : `font-size:${n}px`);
+      el.setAttribute("style", st);
+      diffs.push(`+ Upgraded readable font-size to 16px on <${el.tagName.toLowerCase()}>`);
+    }
+  });
+
+  doc.querySelectorAll("script[src]").forEach(sc => {
+    const src = sc.getAttribute("src") || "";
+    if (/(googletagmanager|google-analytics|fbevents|doubleclick)/i.test(src) && sc.getAttribute("type") !== "text/plain"){
+      sc.setAttribute("type", "text/plain");
+      sc.setAttribute("data-pdpo-consent", "pending");
+      diffs.push(`+ Gated third-party tracker (${src}) with type="text/plain" data-pdpo-consent="pending"`);
+    }
+  });
+
+  const form = doc.querySelector("form");
+  const hasPics = /(Personal Information Collection Statement|PICS|個人資料收集聲明)/i.test(doc.body.textContent);
+  if (form && !hasPics){
+    const p = doc.createElement("p");
+    p.setAttribute("role", "note");
+    p.setAttribute("style", "font-size:14px;color:#0f172a;border-top:1px solid #cbd5e1;padding-top:8px;margin-top:10px");
+    p.textContent = "Personal Information Collection Statement (PICS / 個人資料收集聲明): Data submitted here is used solely for processing your enquiry under the HK PDPO (Cap. 486). You may request access or correction at any time.";
+    form.appendChild(p);
+    diffs.push("+ Appended HK PDPO Cap. 486 Personal Information Collection Statement (PICS) inside <form>");
+  }
+
+  lastDiffs = diffs;
+  lastFixedHtml = "<!DOCTYPE html>\n" + doc.documentElement.outerHTML;
+  document.getElementById("tFix").textContent = String(diffs.length);
+  document.getElementById("diffOut").textContent = diffs.length ? diffs.join("\n") : "No remediations needed.";
+  document.getElementById("fixedOut").textContent = lastFixedHtml;
+}
+
+function copyFixed(){
+  if (!lastFixedHtml) return;
+  navigator.clipboard.writeText(lastFixedHtml);
+}
+
+function downloadReport(){
+  const rep = [
+    "ACCESSAUDIT HK: WCAG 2.1 AA & HK PDPO COMPLIANCE REPORT",
+    "=======================================================",
+    `WCAG Issues : ${lastFindings.filter(f=>f.type==="wcag").length}`,
+    `PDPO Risks  : ${lastFindings.filter(f=>f.type==="pdpo").length}`,
+    `Auto-Fixes  : ${lastDiffs.length}`,
+    "",
+    "FINDINGS:",
+    ...lastFindings.map((f,i) => `${i+1}. [${f.std}] ${f.issue} -> ${f.detail}`),
+    "",
+    "AUTO-REMEDIATION PATCHES APPLIED:",
+    ...(lastDiffs.length ? lastDiffs : ["None"])
+  ].join("\n");
+  const blob = new Blob([rep], { type:"text/plain;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "AccessAudit_HK_Compliance_Report.txt";
+  a.click();
+}
+
+function escapeHtml(s){
+  return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+}
+
+function toggleLang(){
+  lang = lang === "en" ? "zh" : "en";
+  document.documentElement.lang = lang === "zh" ? "zh-Hant-HK" : "en";
+  document.getElementById("langBtn").textContent = I18N[lang].langBtn;
+  document.querySelectorAll("[data-i18n]").forEach(el => {
+    const k = el.getAttribute("data-i18n");
+    if (I18N[lang][k]) el.textContent = I18N[lang][k];
+  });
+}
+
+loadSample("sme");
+</script>
+</body>
+</html>
