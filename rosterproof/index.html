@@ -190,8 +190,8 @@
   <div>
     <a href="../">&larr; V2 Demo Hub</a>
     <span style="margin:0 10px;color:#64748b;">|</span>
-    <span class="pill">LOCAL IN-BROWSER SOLVER</span>
-    <span style="margin-left:8px;">Zero staff payroll data leaves your computer. Exact 8-constraint Cap. 57 + EAO 2025 (468) engine.</span>
+    <span class="pill">LOCAL HEURISTIC + EXACT 8-RULE VERIFIER</span>
+    <span style="margin-left:8px;">Zero staff payroll data leaves your computer. Fast Local Heuristic + Exact 8-Rule Deterministic Verifier (Cap. 57 + EAO 2025 468).</span>
   </div>
   <div id="perf-badge" style="font-family:ui-monospace,monospace;font-size:12px;color:#a7f3d0;">Ready</div>
 </div>
@@ -204,7 +204,9 @@
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;">
       <input type="file" id="csv-input" accept=".csv,.txt" style="display:none" onchange="handleCsvUpload(event)">
-      <button class="btn" onclick="document.getElementById('csv-input').click()">Upload Staff CSV</button>
+      <button class="btn" onclick="document.getElementById('csv-input').click()">Upload Roster / Staff CSV</button>
+      <button class="btn" id="btn-audit-csv" style="display:none;" onclick="auditUploadedRoster()">Audit Uploaded Roster</button>
+      <button class="btn" id="btn-opt-csv" style="display:none;" onclick="optimizeCurrentStaff()">Optimize Current Staff</button>
       <button class="btn" onclick="exportCsv()">Download Roster CSV</button>
       <button class="btn btn-primary" onclick="copyWhatsAppCert()">Copy WhatsApp Compliance Certificate</button>
     </div>
@@ -468,6 +470,11 @@ function verifyRoster(inst, grid) {
 // =============================================================================
 function checkInfeasibility(inst) {
   const reasons = [];
+  const fixes = [];
+  const sh = inst.shiftHours;
+  const dayNames = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+
+  // 1. Per-day / per-shift availability check
   for (let d = 0; d < 28; d++) {
     for (let s = 0; s < 2; s++) {
       let availAll = 0, availFt = 0;
@@ -475,21 +482,60 @@ function checkInfeasibility(inst) {
         const blocked = e.unavail.some(u => u[0] === d && u[1] === s) || (d === 0 && s === 0 && e.pmM1 === 1);
         if (!blocked) { availAll++; if (e.type === "fulltime") availFt++; }
       }
+      const sName = s === 0 ? "AM" : "PM";
+      const dLabel = `Day ${d + 1} (${dayNames[d % 7]} ${sName})`;
       if (availFt < inst.minFt[d][s]) {
-        reasons.push(`Day ${d + 1} (${s === 0 ? 'AM' : 'PM'}): Only ${availFt} Full-Time key-holders available, but ${inst.minFt[d][s]} required (leave blackout conflict).`);
+        reasons.push(`${dLabel}: Only ${availFt} Full-Time key-holders available, but ${inst.minFt[d][s]} required (leave blackout conflict).`);
+        fixes.push(`Approve a leave swap for at least ${inst.minFt[d][s] - availFt} Full-Time key-holder(s) on ${dLabel}, or lower senior key-holder minimum to ${availFt}.`);
       }
       if (availAll < inst.demand[d][s]) {
-        reasons.push(`Day ${d + 1} (${s === 0 ? 'AM' : 'PM'}): Only ${availAll} total staff available, but ${inst.demand[d][s]} required.`);
+        reasons.push(`${dLabel}: Only ${availAll} total staff available, but ${inst.demand[d][s]} required.`);
+        fixes.push(`Add ${inst.demand[d][s] - availAll} available staff on ${dLabel} or reduce shift demand to ${availAll}.`);
       }
     }
   }
-  return reasons;
+
+  // 2. Multi-day pigeonhole weekly capacity check (Cap. 57 max 6 days/wk + EAO 2025 468 casual 67h rolling cap)
+  for (let w = 0; w < 4; w++) {
+    let reqHours = 0, reqFtShifts = 0;
+    for (let d = w * 7; d < (w + 1) * 7; d++) {
+      reqHours += inst.demand[d][0] * sh[0] + inst.demand[d][1] * sh[1];
+      reqFtShifts += inst.minFt[d][0] + inst.minFt[d][1];
+    }
+    let maxCapHours = 0, maxFtShifts = 0;
+    for (const e of inst.staff) {
+      let availDays = 0;
+      for (let d = w * 7; d < (w + 1) * 7; d++) {
+        const b0 = e.unavail.some(u => u[0] === d && u[1] === 0) || (d === 0 && e.pmM1 === 1);
+        const b1 = e.unavail.some(u => u[0] === d && u[1] === 1);
+        if (!b0 || !b1) availDays++;
+      }
+      const maxLegalDays = Math.min(6, availDays); // Cap. 57 >= 1 rest day per 7 days
+      let empMaxH = Math.min(e.maxW, maxLegalDays * Math.max(sh[0], sh[1]));
+      if (e.type === "casual" && e.cap4w !== null && w === 0) {
+        const priorSum = (e.prior3w || [0, 0, 0]).reduce((a, b) => a + b, 0);
+        empMaxH = Math.min(empMaxH, Math.max(0, e.cap4w - priorSum));
+      }
+      maxCapHours += empMaxH;
+      if (e.type === "fulltime") maxFtShifts += maxLegalDays;
+    }
+    if (reqHours > maxCapHours) {
+      reasons.push(`Week ${w + 1} Pigeonhole Capacity Breach: Demand requires ${reqHours}h, but maximum legal staff capacity under Cap. 57 (6-day limit) and EAO 2025 (67h casual cap) is only ${maxCapHours}h.`);
+      fixes.push(`Add casual/FT capacity of at least ${reqHours - maxCapHours}h in Week ${w + 1}, or reduce Week ${w + 1} shift demand.`);
+    }
+    if (reqFtShifts > maxFtShifts) {
+      reasons.push(`Week ${w + 1} Senior Capacity Breach: Senior key-holder minimum requires ${reqFtShifts} FT shifts, but FT pool can legally work at most ${maxFtShifts} shifts under Cap. 57.`);
+      fixes.push(`Add ${Math.ceil((reqFtShifts - maxFtShifts) / 6)} Full-Time key-holder(s) or reduce senior coverage in Week ${w + 1}.`);
+    }
+  }
+
+  return { reasons, fixes };
 }
 
 function solveRosterFast(inst) {
   const nEmp = inst.staff.length, nDays = 28, sh = inst.shiftHours;
-  const infeas = checkInfeasibility(inst);
-  if (infeas.length) return { grid: Array.from({ length: nEmp }, () => new Array(nDays).fill(-1)), infeas };
+  const infeasObj = checkInfeasibility(inst);
+  if (infeasObj.reasons.length) return { grid: Array.from({ length: nEmp }, () => new Array(nDays).fill(-1)), infeas: infeasObj.reasons, infeasFixes: infeasObj.fixes };
 
   const unav = inst.staff.map(e => new Set(e.unavail.map(u => `${u[0]}_${u[1]}`)));
 
@@ -670,7 +716,7 @@ function solveRosterFast(inst) {
       if (bestViol === 0 && seed >= 8) break;
     }
   }
-  return { grid: bestGrid, infeas: [] };
+  return { grid: bestGrid, infeas: [], infeasFixes: [] };
 }
 
 // Build realistic GPT-6.3-Astra faulty roster (copies feasible roster and injects the exact 468 [12,16,24,16]=68h trap + 1 clopening!)
@@ -697,15 +743,20 @@ function buildGptFaultyRoster(inst, cleanGrid) {
 let currentInst = null;
 let currentGrid = null;
 let cleanGridCache = null;
+let uploadedGridCache = null;
 let currentMode = "rosterproof";
 let lastSolveMs = 0;
 let currentInfeas = [];
+let currentInfeasFixes = [];
 
 function loadPreset(key) {
   document.querySelectorAll('[id^="pre-"]').forEach(b => b.classList.remove("active"));
   const btn = document.getElementById("pre-" + key);
   if (btn) btn.classList.add("active");
   currentInst = JSON.parse(JSON.stringify(PRESETS[key]));
+  uploadedGridCache = null;
+  document.getElementById("btn-audit-csv").style.display = "none";
+  document.getElementById("btn-opt-csv").style.display = "none";
   currentMode = "rosterproof";
   document.getElementById("mode-rp").classList.add("active");
   document.getElementById("mode-gpt").classList.remove("active");
@@ -726,9 +777,27 @@ function runAndRender() {
   const solved = solveRosterFast(currentInst);
   lastSolveMs = performance.now() - t0;
   currentInfeas = solved.infeas;
+  currentInfeasFixes = solved.infeasFixes || [];
   cleanGridCache = solved.grid.map(r => r.slice());
   currentGrid = solved.grid.map(r => r.slice());
   renderAll();
+}
+
+function auditUploadedRoster() {
+  if (!uploadedGridCache) return;
+  const t0 = performance.now();
+  currentMode = "uploaded";
+  currentGrid = uploadedGridCache.map(r => r.slice());
+  const inf = checkInfeasibility(currentInst);
+  currentInfeas = inf.reasons;
+  currentInfeasFixes = inf.fixes;
+  lastSolveMs = performance.now() - t0;
+  renderAll();
+}
+
+function optimizeCurrentStaff() {
+  currentMode = "rosterproof";
+  runAndRender();
 }
 
 function toggleCell(i, d) {
@@ -740,13 +809,15 @@ function toggleCell(i, d) {
 function renderAll() {
   const audit = verifyRoster(currentInst, currentGrid);
   document.getElementById("perf-badge").textContent = `Solved + Verified in ${lastSolveMs.toFixed(1)} ms locally`;
-  document.getElementById("grid-title").textContent = currentInst.title + (currentMode === "gpt" ? " [GPT-6.3-Astra Output]" : " [RosterProof Optimal]");
+  const tag = currentMode === "gpt" ? " [GPT-6.3-Astra Output]" : (currentMode === "uploaded" ? " [Uploaded CSV Direct Audit]" : " [RosterProof Heuristic Optimal]");
+  document.getElementById("grid-title").textContent = currentInst.title + tag;
 
   const infeasBox = document.getElementById("infeas-box");
   if (currentInfeas.length) {
     infeasBox.classList.add("visible");
+    const fixLines = currentInfeasFixes.length ? currentInfeasFixes : ["Relax the conflicting leave blackout or increase staff capacity for the flagged period."];
     document.getElementById("infeas-detail").innerHTML = currentInfeas.map(r => `<div>- ${r}</div>`).join("") +
-      `<div style="margin-top:8px;font-weight:700;">Recommended Fix: Approve leave swap for at least 1 Full-Time key-holder on Day 13 Sat AM, or lower senior key-holder requirement from 2 to 1.</div>`;
+      `<div style="margin-top:8px;font-weight:700;">Recommended Fix: ${fixLines.slice(0, 2).join(" ")}</div>`;
   } else {
     infeasBox.classList.remove("visible");
   }
@@ -835,12 +906,51 @@ function copyWhatsAppCert() {
   alert("WhatsApp Compliance Certificate copied to clipboard.");
 }
 
+// Full RFC-4180 CSV parser supporting quoted fields with commas and escaped quotes
+function parseCsvRfc4180(text) {
+  const rows = [];
+  let row = [], field = "", inQuotes = false;
+  const s = String(text || "").replace(/\r\n/g, "\n").replace(/\r/g, "\n");
+  for (let i = 0; i < s.length; i++) {
+    const ch = s[i];
+    if (inQuotes) {
+      if (ch === '"') {
+        if (s[i + 1] === '"') { field += '"'; i++; }
+        else inQuotes = false;
+      } else {
+        field += ch;
+      }
+    } else {
+      if (ch === '"') inQuotes = true;
+      else if (ch === ',') { row.push(field.trim()); field = ""; }
+      else if (ch === '\n') { row.push(field.trim()); if (row.some(c => c !== "")) rows.push(row); row = []; field = ""; }
+      else field += ch;
+    }
+  }
+  row.push(field.trim());
+  if (row.some(c => c !== "")) rows.push(row);
+  return rows;
+}
+
+function csvEscape(v) {
+  const s = String(v == null ? "" : v);
+  return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+}
+
 function exportCsv() {
-  const header = ["EmpID", "Name", "Type", "RateHKD", ...Array.from({ length: 28 }, (_, i) => "D" + (i + 1))];
+  const header = ["EmpID", "Name", "Type", "RateHKD", "Prior3W", "Prior6D", ...Array.from({ length: 28 }, (_, i) => "D" + (i + 1))];
   const rows = [header.join(",")];
   currentInst.staff.forEach((e, i) => {
     const cells = currentGrid[i].map(s => s === 0 ? "AM" : (s === 1 ? "PM" : "OFF"));
-    rows.push([e.id, `"${e.name}"`, e.type, e.rate, ...cells].join(","));
+    rows.push([
+      csvEscape(e.id),
+      csvEscape(e.name),
+      csvEscape(e.type),
+      e.rate,
+      csvEscape((e.prior3w || [0,0,0]).join(";")),
+      csvEscape((e.prior6d || [0,0,0,0,0,0]).join(";")),
+      ...cells
+    ].join(","));
   });
   const blob = new Blob([rows.join("\n")], { type: "text/csv;charset=utf-8" });
   const a = document.createElement("a");
@@ -849,38 +959,103 @@ function exportCsv() {
   a.click();
 }
 
+function parseUploadedRosterCsv(csvText, fileName) {
+  const rows = parseCsvRfc4180(csvText);
+  if (rows.length < 2) return null;
+  const header = rows[0].map(h => h.toLowerCase());
+  const idxId = header.indexOf("empid") >= 0 ? header.indexOf("empid") : 0;
+  const idxName = header.indexOf("name") >= 0 ? header.indexOf("name") : 1;
+  const idxType = header.indexOf("type") >= 0 ? header.indexOf("type") : 2;
+  const idxRate = header.indexOf("ratehkd") >= 0 ? header.indexOf("ratehkd") : 3;
+  const idxPrior3w = header.indexOf("prior3w");
+  const idxPrior6d = header.indexOf("prior6d");
+  const idxUnavail = header.indexOf("unavail");
+  const dayCols = [];
+  for (let d = 1; d <= 28; d++) {
+    const ci = header.indexOf("d" + d);
+    if (ci >= 0) dayCols.push({ d: d - 1, ci });
+  }
+  const hasShifts = dayCols.length === 28;
+  const staff = [];
+  const parsedGrid = [];
+
+  for (let r = 1; r < rows.length; r++) {
+    const cols = rows[r];
+    if (cols.length < 4) continue;
+    const rawType = (cols[idxType] || "casual").toLowerCase();
+    const type = (rawType.includes("full") || rawType === "ft") ? "fulltime" : "casual";
+    const rate = parseFloat(cols[idxRate]);
+    let prior3w = [0, 0, 0];
+    if (idxPrior3w >= 0 && cols[idxPrior3w]) {
+      const nums = cols[idxPrior3w].split(/[;| ]+/).map(Number).filter(Number.isFinite);
+      if (nums.length >= 3) prior3w = nums.slice(0, 3);
+    }
+    let prior6d = [0, 0, 0, 0, 0, 0];
+    if (idxPrior6d >= 0 && cols[idxPrior6d]) {
+      const nums = cols[idxPrior6d].split(/[;| ]+/).map(Number).filter(Number.isFinite);
+      if (nums.length >= 6) prior6d = nums.slice(0, 6).map(x => x ? 1 : 0);
+    }
+    const unavail = [];
+    if (idxUnavail >= 0 && cols[idxUnavail]) {
+      for (const tok of cols[idxUnavail].split(/[;| ]+/)) {
+        const m = tok.match(/^(\d+):(am|pm|0|1)$/i);
+        if (m) unavail.push([Math.max(0, parseInt(m[1], 10) - 1), (m[2].toLowerCase() === "pm" || m[2] === "1") ? 1 : 0]);
+      }
+    }
+    staff.push({
+      id: cols[idxId] || `E${staff.length + 1}`,
+      name: cols[idxName] || `Staff_${staff.length + 1}`,
+      type,
+      rate: Number.isFinite(rate) && rate >= 0 ? rate : 68,
+      weMult: type === "casual" ? 1.15 : 1.0,
+      prior3w,
+      prior6d,
+      pmM1: 0,
+      minW: type === "fulltime" ? 32 : 0,
+      maxW: type === "fulltime" ? 48 : 24,
+      cap4w: type === "casual" ? 67 : null,
+      unavail
+    });
+    if (hasShifts) {
+      const rowShifts = new Array(28).fill(-1);
+      for (const { d, ci } of dayCols) {
+        const v = (cols[ci] || "").toUpperCase();
+        if (v === "AM" || v === "0") rowShifts[d] = 0;
+        else if (v === "PM" || v === "1") rowShifts[d] = 1;
+      }
+      parsedGrid.push(rowShifts);
+    }
+  }
+  if (staff.length < 2) return null;
+  const { demand, minFt } = makeDemand(28, 2, 2, 3, 2, 1, 1);
+  return {
+    inst: { id: "CUSTOM_CSV", title: "Uploaded Local CSV (" + (fileName || "roster.csv") + ", " + staff.length + " staff)", shiftHours: [8, 8], demand, minFt, staff },
+    parsedGrid: hasShifts ? parsedGrid : null
+  };
+}
+
 function handleCsvUpload(evt) {
   const file = evt.target.files[0];
   if (!file) return;
   const reader = new FileReader();
   reader.onload = e => {
-    const lines = e.target.result.trim().split(/\r?\n/).slice(1);
-    const staff = [];
-    lines.forEach((ln, idx) => {
-      const cols = ln.split(",").map(s => s.replace(/^"|"$/g, "").trim());
-      if (cols.length < 4) return;
-      const type = cols[2].toLowerCase().includes("full") ? "fulltime" : "casual";
-      staff.push({
-        id: cols[0] || `E${idx + 1}`,
-        name: cols[1] || `Staff_${idx + 1}`,
-        type,
-        rate: parseFloat(cols[3]) || 68,
-        weMult: type === "casual" ? 1.15 : 1.0,
-        prior3w: type === "casual" ? [14, 16, 16] : [40, 40, 40],
-        prior6d: [0, 0, 1, 0, 1, 0],
-        pmM1: 0,
-        minW: type === "fulltime" ? 32 : 0,
-        maxW: type === "fulltime" ? 48 : 24,
-        cap4w: type === "casual" ? 67 : null,
-        unavail: []
-      });
-    });
-    if (staff.length >= 4) {
-      const { demand, minFt } = makeDemand(28, 2, 2, 3, 2, 1, 1);
-      currentInst = { id: "CUSTOM_CSV", title: "Uploaded Local CSV (" + staff.length + " staff)", shiftHours: [8, 8], demand, minFt, staff };
-      runAndRender();
+    const res = parseUploadedRosterCsv(e.target.result, file.name);
+    if (!res) {
+      alert("CSV needs a header row and at least 2 staff rows (EmpID,Name,Type,RateHKD[,Prior3W,Prior6D,D1..D28]).");
+      return;
+    }
+    currentInst = res.inst;
+    uploadedGridCache = res.parsedGrid;
+    document.querySelectorAll('[id^="pre-"]').forEach(b => b.classList.remove("active"));
+    document.getElementById("btn-opt-csv").style.display = "inline-block";
+    if (uploadedGridCache) {
+      document.getElementById("btn-audit-csv").style.display = "inline-block";
+      const solved = solveRosterFast(currentInst);
+      cleanGridCache = solved.grid.map(r => r.slice());
+      auditUploadedRoster();
     } else {
-      alert("CSV needs at least 4 staff rows with columns: EmpID,Name,Type,RateHKD");
+      document.getElementById("btn-audit-csv").style.display = "none";
+      optimizeCurrentStaff();
     }
   };
   reader.readAsText(file);
