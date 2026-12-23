@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HK Techathon+ 2027: Live Interactive Demo Hub</title>
+<style>
+  :root{--bg:#f8fafc;--card:#ffffff;--ink:#0f172a;--muted:#475569;--line:#e2e8f0;--accent:#0f766e;--accent2:#1d4ed8;--ok:#15803d;--okbg:#dcfce7;}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans TC",sans-serif;background:var(--bg);color:var(--ink);line-height:1.55;padding:32px 20px}
+  .wrap{max-width:1040px;margin:0 auto}
+  header{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;border-bottom:2px solid var(--ink);padding-bottom:18px;margin-bottom:28px}
+  h1{font-size:1.9rem;letter-spacing:-0.02em}
+  .sub{color:var(--muted);margin-top:6px;max-width:680px;font-size:.98rem}
+  .pill{display:inline-flex;align-items:center;gap:6px;font-size:.78rem;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--okbg);color:var(--ok);letter-spacing:.02em}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--ok)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:20px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:22px;display:flex;flex-direction:column;justify-content:space-between;gap:16px;box-shadow:0 2px 8px rgba(15,23,42,.04);transition:transform .15s ease,box-shadow .15s ease}
+  .card:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(15,23,42,.08)}
+  .top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
+  .tag{font-size:.75rem;font-weight:700;color:var(--accent2);text-transform:uppercase;letter-spacing:.05em}
+  h2{font-size:1.3rem;margin-bottom:8px}
+  p{color:var(--muted);font-size:.94rem}
+  .meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+  .chip{font-size:.76rem;background:#f1f5f9;color:#334155;padding:3px 8px;border-radius:6px}
+  .btn{display:inline-block;text-align:center;text-decoration:none;background:var(--ink);color:#fff;font-weight:600;padding:10px 14px;border-radius:8px;font-size:.92rem}
+  .btn:hover{background:#1e293b}
+  .lang-btn{background:#fff;border:1px solid var(--line);padding:7px 12px;border-radius:8px;font-weight:600;cursor:pointer;color:var(--ink)}
+  footer{margin-top:34px;padding-top:16px;border-top:1px solid var(--line);font-size:.84rem;color:var(--muted);display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1 data-i18n="title">HK Techathon+ 2027: Live Interactive Demo Hub</h1>
+      <p class="sub" data-i18n="sub">Three deterministic, browser-native Hong Kong compliance and sustainability tools built for instant judge testing with zero backend latency.</p>
+    </div>
+    <div style="display:flex;gap:10px;align-items:center">
+      <span class="pill"><span class="dot"></span><span data-i18n="allLive">ALL 3 DEMOS LIVE</span></span>
+      <button class="lang-btn" id="langToggle" onclick="toggleLang()">繁體中文</button>
+    </div>
+  </header>
+
+  <main class="grid">
+    <article class="card">
+      <div>
+        <div class="top">
+          <span class="tag">ESG &amp; Carbon</span>
+          <span class="pill"><span class="dot"></span>LIVE</span>
+        </div>
+        <h2>GreenLedger HK</h2>
+        <p data-i18n="gDesc">Turns HK utility and fuel bills (CLP, HK Electric, Towngas, Diesel) into Scope 1/2/3 carbon totals, evidence-gap audits, BEAM Plus checklists, and HKEX-aligned disclosures.</p>
+        <div class="meta">
+          <span class="chip">CLP 0.39 / HKE 0.66</span>
+          <span class="chip">BEAM Plus</span>
+          <span class="chip">HKEX Export</span>
+        </div>
+      </div>
+      <a class="btn" href="./greenledger/" data-i18n="openBtn">Launch Interactive Demo &rarr;</a>
+    </article>
+
+    <article class="card">
+      <div>
+        <div class="top">
+          <span class="tag">SME Funding &amp; Audit</span>
+          <span class="pill"><span class="dot"></span>LIVE</span>
+        </div>
+        <h2>GrantGuard HK</h2>
+        <p data-i18n="rDesc">Matches Hong Kong SME profiles to BUD Fund, EMF, and HKSTP Ideation rules while flagging non-claimable invoice items and missing contract clauses before submission.</p>
+        <div class="meta">
+          <span class="chip">BUD HK$7M</span>
+          <span class="chip">EMF / HKSTP</span>
+          <span class="chip">Risk Flagger</span>
+        </div>
+      </div>
+      <a class="btn" href="./grantguard/" data-i18n="openBtn">Launch Interactive Demo &rarr;</a>
+    </article>
+
+    <article class="card">
+      <div>
+        <div class="top">
+          <span class="tag">WCAG 2.1 AA &amp; PDPO</span>
+          <span class="pill"><span class="dot"></span>LIVE</span>
+        </div>
+        <h2>AccessAudit HK</h2>
+        <p data-i18n="aDesc">Scans live HTML with client-side DOMParser for WCAG 2.1 AA accessibility barriers and HK PDPO privacy gaps, then generates one-click auto-remediated HTML.</p>
+        <div class="meta">
+          <span class="chip">DOMParser Engine</span>
+          <span class="chip">zh-Hant-HK</span>
+          <span class="chip">Auto-Fix Diff</span>
+        </div>
+      </div>
+      <a class="btn" href="./accessaudit/" data-i18n="openBtn">Launch Interactive Demo &rarr;</a>
+    </article>
+  </main>
+
+  <footer>
+    <span data-i18n="footL">Deterministic client-side engines · Bilingual EN/ZH · Zero external API keys required</span>
+    <span>github.com/chuktaiwai/techathon-2027-demos</span>
+  </footer>
+</div>
+
+<script>
+let lang = "en";
+const T = {
+  en: {
+    title: "HK Techathon+ 2027: Live Interactive Demo Hub",
+    sub: "Three deterministic, browser-native Hong Kong compliance and sustainability tools built for instant judge testing with zero backend latency.",
+    allLive: "ALL 3 DEMOS LIVE",
+    gDesc: "Turns HK utility and fuel bills (CLP, HK Electric, Towngas, Diesel) into Scope 1/2/3 carbon totals, evidence-gap audits, BEAM Plus checklists, and HKEX-aligned disclosures.",
+    rDesc: "Matches Hong Kong SME profiles to BUD Fund, EMF, and HKSTP Ideation rules while flagging non-claimable invoice items and missing contract clauses before submission.",
+    aDesc: "Scans live HTML with client-side DOMParser for WCAG 2.1 AA accessibility barriers and HK PDPO privacy gaps, then generates one-click auto-remediated HTML.",
+    openBtn: "Launch Interactive Demo →",
+    footL: "Deterministic client-side engines · Bilingual EN/ZH · Zero external API keys required",
+    btn: "繁體中文"
+  },
+  zh: {
+    title: "HK Techathon+ 2027: 互動原型示範總覽",
+    sub: "三個專為香港合規與可持續發展打造的純前端確定性工具，評審可即時在瀏覽器測試，無需等待後端。",
+    allLive: "3個原型全部在線",
+    gDesc: "將香港水電煤及柴油帳單（中電、港燈、煤氣、柴油）轉換為範圍1/2/3碳排放、憑證缺口審計、BEAM Plus清單及港交所披露報告。",
+    rDesc: "為香港中小企自動配對BUD專項基金、EMF及科技園Ideation資格，並在提交前標出不可申索發票項目與缺失合約條款。",
+    aDesc: "使用瀏覽器DOMParser掃描網頁HTML的WCAG 2.1 AA無障礙障礙及香港私隱條例PDPO風險，並一鍵輸出修復後代碼。",
+    openBtn: "開啟互動示範 →",
+    footL: "純前端確定性規則引擎 · 中英雙語切換 · 無需外部密鑰",
+    btn: "English"
+  }
+};
+function toggleLang(){
+  lang = lang === "en" ? "zh" : "en";
+  document.documentElement.lang = lang === "zh" ? "zh-Hant-HK" : "en";
+  document.getElementById("langToggle").textContent = T[lang].btn;
+  document.querySelectorAll("[data-i18n]").forEach(el => {
+    const k = el.getAttribute("data-i18n");
+    if (T[lang][k]) el.textContent = T[lang][k];
+  });
+}
+</script>
+</body>
+</html>
