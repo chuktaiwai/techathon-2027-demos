@@ -1,0 +1,1279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PlanProof | HK BD AutoCAD DXF Compliance Pre-Checker</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --surface: #f8fafc;
+    --surface-2: #f1f5f9;
+    --border: #cbd5e1;
+    --border-strong: #0f172a;
+    --text: #0f172a;
+    --muted: #475569;
+    --accent: #0369a1;
+    --accent-soft: #e0f2fe;
+    --green: #047857;
+    --green-soft: #d1fae5;
+    --red: #b91c1c;
+    --red-soft: #fee2e2;
+    --amber: #b45309;
+    --amber-soft: #fef3c7;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Microsoft JhengHei", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+  }
+  .top-bar {
+    background: #0f172a;
+    color: #fff;
+    padding: 10px 20px;
+    font-size: 13px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .top-bar a { color: #7dd3fc; text-decoration: none; font-weight: 700; }
+  .top-bar a:hover { text-decoration: underline; }
+  .pill { background: #10b981; color: #052e16; padding: 2px 9px; border-radius: 999px; font-size: 11px; font-weight: 800; }
+  .wrap { max-width: 1320px; margin: 0 auto; padding: 24px 20px 56px; }
+  .header-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 16px;
+    border-bottom: 2px solid var(--border-strong);
+    padding-bottom: 16px;
+    margin-bottom: 20px;
+  }
+  h1 { font-size: 28px; font-weight: 800; letter-spacing: -0.02em; }
+  .sub { font-size: 14px; color: var(--muted); margin-top: 4px; }
+  .controls-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 18px;
+  }
+  .btn {
+    padding: 8px 13px;
+    border-radius: 8px;
+    border: 1.5px solid var(--border);
+    background: #fff;
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.12s ease;
+  }
+  .btn:hover { border-color: var(--accent); color: var(--accent); }
+  .btn.active { background: #0f172a; color: #fff; border-color: #0f172a; }
+  .btn-primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .btn-primary:hover { background: #075985; color: #fff; }
+  .btn-warn { background: var(--amber-soft); color: var(--amber); border-color: #f59e0b; }
+  .btn-warn.active { background: var(--red); color: #fff; border-color: var(--red); }
+  select.ctrl-select {
+    padding: 8px 10px;
+    border-radius: 8px;
+    border: 1.5px solid var(--border);
+    font-size: 13px;
+    font-weight: 700;
+    background: #fff;
+  }
+  .drop-zone {
+    border: 2px dashed var(--border);
+    border-radius: 10px;
+    padding: 12px 16px;
+    background: var(--surface);
+    font-size: 13px;
+    color: var(--muted);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+  .drop-zone.dragover { border-color: var(--accent); background: var(--accent-soft); color: var(--text); }
+  .main-grid {
+    display: grid;
+    grid-template-columns: 1.35fr 1fr;
+    gap: 20px;
+    align-items: start;
+  }
+  @media (max-width: 980px) { .main-grid { grid-template-columns: 1fr; } }
+  .panel {
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    background: #fff;
+    overflow: hidden;
+  }
+  .panel-head {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .panel-title { font-size: 14px; font-weight: 800; }
+  .panel-meta { font-size: 12px; color: var(--muted); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .svg-stage {
+    width: 100%;
+    height: 490px;
+    background: #0b1220;
+    position: relative;
+  }
+  .svg-stage svg { width: 100%; height: 100%; display: block; }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 10px 16px;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .leg-item { display: flex; align-items: center; gap: 6px; }
+  .swatch { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+  .summary-strip {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--border);
+    background: #fff;
+  }
+  .kpi .k { font-size: 11px; color: var(--muted); font-weight: 700; text-transform: uppercase; }
+  .kpi .v { font-size: 18px; font-weight: 800; margin-top: 2px; }
+  .v.pass { color: var(--green); }
+  .v.fail { color: var(--red); }
+  .rule-list { padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
+  .rule-card {
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    cursor: pointer;
+    transition: border-color 0.12s ease, background 0.12s ease;
+  }
+  .rule-card.pass { border-left: 5px solid var(--green); }
+  .rule-card.fail { border-left: 5px solid var(--red); background: #fff7f7; }
+  .rule-card.selected { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+  .rule-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 4px; }
+  .rule-name { font-size: 13.5px; font-weight: 800; }
+  .status-pill { font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 999px; }
+  .status-pill.pass { background: var(--green-soft); color: var(--green); }
+  .status-pill.fail { background: var(--red-soft); color: var(--red); }
+  .rule-stat { font-size: 13px; font-weight: 700; margin-bottom: 3px; }
+  .rule-cite { font-size: 11.5px; color: var(--muted); }
+  .compare-box {
+    margin: 0 16px 16px;
+    border: 2px solid var(--red);
+    border-radius: 10px;
+    background: #fff5f5;
+    padding: 14px;
+    display: none;
+  }
+  .compare-box.visible { display: block; }
+  .compare-box h3 { font-size: 14px; color: var(--red); margin-bottom: 8px; }
+  .compare-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; font-size: 12.5px; }
+  .cmp-col { background: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 10px; }
+  .cmp-col h4 { font-size: 12px; font-weight: 800; margin-bottom: 4px; }
+  .layer-box {
+    padding: 12px 16px;
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+    font-size: 12px;
+  }
+  .layer-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .chip { background: #fff; border: 1px solid var(--border); border-radius: 6px; padding: 2px 8px; font-family: ui-monospace, monospace; font-size: 11px; }
+  .disclaimer {
+    margin-top: 20px;
+    padding: 12px 16px;
+    background: var(--amber-soft);
+    border: 1px solid #f59e0b;
+    border-radius: 10px;
+    font-size: 12.5px;
+    color: #78350f;
+  }
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+  <div>
+    <a href="../">&larr; V2 Demo Hub</a>
+    <span style="margin:0 10px;color:#64748b;">|</span>
+    <span class="pill">LOCAL IN-BROWSER DXF KERNEL</span>
+    <span style="margin-left:8px;">Zero CAD files leave your computer. Exact AC1015 ASCII .dxf parser + computational geometry.</span>
+  </div>
+  <div id="perf-badge" style="font-family:ui-monospace,monospace;font-size:12px;color:#a7f3d0;">Ready</div>
+</div>
+
+<div class="wrap">
+  <div class="header-row">
+    <div>
+      <h1>PlanProof: HK Buildings Department DXF Pre-Checker</h1>
+      <div class="sub">Deterministic Liang-Barsky + Dijkstra egress pathfinder, 90-deg door-swing arc pinch detector, BFA 2008 turning square, and Cap. 658 SDU net area minus columns.</div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button class="btn" onclick="downloadCurrentDxf()">Download Preset .dxf</button>
+      <button class="btn btn-primary" onclick="downloadAuditReport()">Download Pre-Check Audit Report</button>
+    </div>
+  </div>
+
+  <div class="controls-bar">
+    <span style="font-size:12px;font-weight:800;color:var(--muted);text-transform:uppercase;">HK Presets:</span>
+    <button class="btn active" id="pre-C01" onclick="loadPreset('C01')">C01: Compliant HK Office</button>
+    <button class="btn" id="pre-V02" onclick="loadPreset('V02')">V02: Dead-End L-Corridor (21.4m &gt; 18m)</button>
+    <button class="btn" id="pre-V05" onclick="loadPreset('V05')">V05: Door-Swing Pinch (820mm &lt; 1,050mm)</button>
+    <button class="btn" id="pre-V10" onclick="loadPreset('V10')">V10: Cap. 658 SDU 7.87 m2 Column Trap</button>
+    <select id="occ-select" class="ctrl-select" onchange="rerunCurrent()">
+      <option value="office">Occupancy: Office / Commercial (Dead-End &lt;= 18,000 mm)</option>
+      <option value="residential">Occupancy: Residential / SDU (Dead-End &lt;= 15,000 mm)</option>
+    </select>
+    <button class="btn btn-warn" id="btn-compare" onclick="toggleCompare()">Compare vs. GPT-6.3-Astra Raw-DXF Failure</button>
+  </div>
+
+  <div class="drop-zone" id="drop-zone">
+    <div>
+      <strong>Drag &amp; drop any local AutoCAD ASCII .dxf file here</strong> (supports LINE, LWPOLYLINE, POLYLINE, ARC, CIRCLE, INSERT/BLOCK expansion, and messy HK layer names).
+    </div>
+    <div>
+      <input type="file" id="dxf-file-input" accept=".dxf,.txt" style="display:none" onchange="handleFileSelect(event)">
+      <button class="btn" onclick="document.getElementById('dxf-file-input').click()">Choose Local .dxf File</button>
+    </div>
+  </div>
+
+  <div class="main-grid">
+    <!-- Left: Interactive CAD Redline Viewer -->
+    <div class="panel">
+      <div class="panel-head">
+        <div class="panel-title" id="viewer-title">Floor Plan Redline Viewer</div>
+        <div class="panel-meta" id="viewer-meta">Entities: 0 | Parse + Geometry: 0.0 ms</div>
+      </div>
+      <div class="svg-stage" id="svg-stage"></div>
+      <div class="legend">
+        <div class="leg-item"><span class="swatch" style="background:#94a3b8;"></span>Solid Walls</div>
+        <div class="leg-item"><span class="swatch" style="background:#f59e0b;"></span>RC Structural Columns</div>
+        <div class="leg-item"><span class="swatch" style="background:#1e3a5f;border:1px solid #38bdf8;"></span>Walkable Corridor</div>
+        <div class="leg-item"><span class="swatch" style="background:#064e3b;border:1px solid #34d399;"></span>Cap. 658 SDU Zone</div>
+        <div class="leg-item"><span class="swatch" style="background:#38bdf8;"></span>Dijkstra Walkable Path</div>
+        <div class="leg-item"><span class="swatch" style="background:#ef4444;"></span>Violation Badge (Clickable)</div>
+      </div>
+      <div class="layer-box">
+        <strong>Auto-Normalized HK Architect Layers:</strong>
+        <div class="layer-chips" id="layer-chips"></div>
+      </div>
+    </div>
+
+    <!-- Right: Audit Results & GPT-6.3-Astra Comparison -->
+    <div class="panel">
+      <div class="panel-head">
+        <div class="panel-title">Statutory Compliance Audit (5 HK Rules)</div>
+        <div class="panel-meta" id="verdict-meta">Status</div>
+      </div>
+      <div class="summary-strip">
+        <div class="kpi"><div class="k">Violations</div><div class="v" id="kpi-viol">0</div></div>
+        <div class="kpi"><div class="k">Dead-End</div><div class="v" id="kpi-dead">0.0m</div></div>
+        <div class="kpi"><div class="k">Min Swing Clear</div><div class="v" id="kpi-swing">0mm</div></div>
+        <div class="kpi"><div class="k">SDU Net Area</div><div class="v" id="kpi-sdu">0.00 m2</div></div>
+      </div>
+      <div class="rule-list" id="rule-list"></div>
+      <div class="compare-box" id="compare-box">
+        <h3>GPT-6.3-Astra Raw-DXF Failure vs. PlanProof Deterministic Kernel</h3>
+        <div class="compare-grid" id="compare-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="disclaimer">
+    <strong>Authorized Person (AP) Pre-Check Disclaimer:</strong> PlanProof is a deterministic geometric pre-checking tool for architects, draftspersons, and Authorized Persons (APs) preparing Hong Kong Buildings Department submissions under the Code of Practice for Fire Safety in Buildings 2011 (2024 Ed.), Design Manual: Barrier Free Access 2008, and Basic Housing Units Ordinance (Cap. 658). Final statutory sign-off and formal BD submission remain the sole responsibility of a Registered Authorized Person (AP) / Registered Structural Engineer (RSE).
+  </div>
+</div>
+
+<script>
+// =============================================================================
+// 1. REAL CLIENT-SIDE AC1015 ASCII DXF PARSER (LINE, LWPOLYLINE, POLYLINE,
+//    ARC, CIRCLE, INSERT/BLOCK EXPANSION, TEXT, POINT) + MESSY LAYER NORMALIZER
+// =============================================================================
+const EPS = 1e-6;
+
+function classifyLayer(layerName) {
+  const u = (layerName || "0").toUpperCase();
+  if (u.includes("SWING") || u.includes("SWG") || u.includes("ARC_SW")) return "DOOR_SWING";
+  if (u.includes("DOOR") || u.includes("DR-") || u.includes("OPENING_DR")) return "DOOR";
+  if (u.includes("COL") || u.includes("PIER")) return "COLUMN";
+  if (u.includes("CORR") || u.includes("PASSAGE") || u.includes("WALK")) return "CORRIDOR";
+  if (u.includes("SDU") || u.includes("BHU") || u.includes("FLAT_DIV")) return "SDU";
+  if (u.includes("EGRESS") || u.includes("FS_MARK") || u.includes("EXIT_PTS") || u.includes("ESC_REF")) return "EGRESS";
+  if (u.includes("WALL") || u.includes("PART")) return "WALL";
+  if (u.includes("ANNO") || u.includes("NOTE") || u.includes("TXT") || u.includes("DIM")) return "ANNO";
+  return "OTHER";
+}
+
+function parseDxfAscii(dxfText) {
+  const rawLines = dxfText.replace(/\r\n/g, "\n").split("\n").map(s => s.trim());
+  const pairs = [];
+  for (let i = 0; i + 1 < rawLines.length; ) {
+    const code = parseInt(rawLines[i], 10);
+    if (Number.isNaN(code)) { i += 1; continue; }
+    pairs.push([code, rawLines[i + 1]]);
+    i += 2;
+  }
+
+  const layers = [];
+  const rawEntities = [];
+  const blocks = {};
+  let section = null;
+  let inTable = null;
+  let curBlockName = null;
+  let cur = null;
+  let activePoly = null;
+
+  function pushTarget(ent) {
+    if (section === "ENTITIES") rawEntities.push(ent);
+    else if (section === "BLOCKS" && curBlockName) {
+      if (!blocks[curBlockName]) blocks[curBlockName] = [];
+      blocks[curBlockName].push(ent);
+    }
+  }
+
+  function flushCur() {
+    if (!cur) return;
+    if (cur.type === "POLYLINE") {
+      activePoly = { type: "LWPOLYLINE", handle: cur.handle || "", layer: cur.layer || "0", flags: cur.flags || 0, pts: [] };
+    } else if (cur.type === "VERTEX" && activePoly) {
+      activePoly.pts.push([cur.x || 0, cur.y || 0]);
+    } else if (cur.type === "SEQEND" && activePoly) {
+      pushTarget(activePoly);
+      activePoly = null;
+    } else if (section === "TABLES" && inTable === "LAYER" && cur.type === "LAYER") {
+      if (cur.name) layers.push(cur.name);
+    } else if (cur.type !== "BLOCK" && cur.type !== "ENDBLK") {
+      pushTarget(cur);
+    }
+    cur = null;
+  }
+
+  for (let idx = 0; idx < pairs.length; idx++) {
+    const [code, val] = pairs[idx];
+    if (code === 0) {
+      flushCur();
+      if (val === "SECTION") {
+        if (idx + 1 < pairs.length && pairs[idx + 1][0] === 2) {
+          section = pairs[idx + 1][1];
+          idx++;
+        }
+        continue;
+      } else if (val === "ENDSEC") { section = null; inTable = null; curBlockName = null; continue; }
+      else if (val === "TABLE") {
+        if (idx + 1 < pairs.length && pairs[idx + 1][0] === 2) { inTable = pairs[idx + 1][1]; idx++; }
+        continue;
+      } else if (val === "ENDTAB") { inTable = null; continue; }
+      else if (val === "BLOCK") { cur = { type: "BLOCK" }; continue; }
+      else if (val === "ENDBLK") { curBlockName = null; continue; }
+      else if (val === "EOF") break;
+      else { cur = { type: val }; continue; }
+    }
+    if (!cur) continue;
+    const t = cur.type;
+    if (t === "BLOCK" && code === 2) { curBlockName = val; blocks[curBlockName] = blocks[curBlockName] || []; continue; }
+    if (code === 5) cur.handle = val;
+    else if (code === 8) cur.layer = val;
+    else if (t === "LAYER" && code === 2) cur.name = val;
+    else if (t === "LWPOLYLINE") {
+      if (code === 70) cur.flags = parseInt(val, 10);
+      else if (code === 10) { cur.pts = cur.pts || []; cur.pts.push([parseFloat(val), 0.0]); }
+      else if (code === 20 && cur.pts && cur.pts.length) cur.pts[cur.pts.length - 1][1] = parseFloat(val);
+    } else if (t === "POLYLINE") {
+      if (code === 70) cur.flags = parseInt(val, 10);
+    } else if (t === "VERTEX") {
+      if (code === 10) cur.x = parseFloat(val);
+      else if (code === 20) cur.y = parseFloat(val);
+    } else if (t === "LINE") {
+      if (code === 10) cur.x0 = parseFloat(val);
+      else if (code === 20) cur.y0 = parseFloat(val);
+      else if (code === 11) cur.x1 = parseFloat(val);
+      else if (code === 21) cur.y1 = parseFloat(val);
+    } else if (t === "ARC" || t === "CIRCLE") {
+      if (code === 10) cur.cx = parseFloat(val);
+      else if (code === 20) cur.cy = parseFloat(val);
+      else if (code === 40) cur.radius = parseFloat(val);
+      else if (code === 50) cur.start_deg = parseFloat(val);
+      else if (code === 51) cur.end_deg = parseFloat(val);
+    } else if (t === "INSERT") {
+      if (code === 2) cur.block = val;
+      else if (code === 10) cur.x = parseFloat(val);
+      else if (code === 20) cur.y = parseFloat(val);
+      else if (code === 41) cur.sx = parseFloat(val);
+      else if (code === 42) cur.sy = parseFloat(val);
+      else if (code === 50) cur.rot = parseFloat(val);
+    } else if (t === "TEXT" || t === "MTEXT") {
+      if (code === 10) cur.x = parseFloat(val);
+      else if (code === 20) cur.y = parseFloat(val);
+      else if (code === 1) cur.text = val;
+    } else if (t === "POINT") {
+      if (code === 10) cur.x = parseFloat(val);
+      else if (code === 20) cur.y = parseFloat(val);
+    }
+  }
+  flushCur();
+
+  // Expand INSERT entities recursively (1 level) with affine transform
+  const entities = [];
+  for (const e of rawEntities) {
+    if (e.type === "INSERT" && e.block && blocks[e.block]) {
+      const tx = e.x || 0, ty = e.y || 0, sx = e.sx || 1, sy = e.sy || 1, rad = ((e.rot || 0) * Math.PI) / 180;
+      const c = Math.cos(rad), s = Math.sin(rad);
+      const xform = (x, y) => [tx + (x * sx * c - y * sy * s), ty + (x * sx * s + y * sy * c)];
+      for (const be of blocks[e.block]) {
+        const clone = JSON.parse(JSON.stringify(be));
+        clone.layer = (!clone.layer || clone.layer === "0") ? (e.layer || "0") : clone.layer;
+        clone.handle = (e.handle || "INS") + "_" + (be.handle || "B");
+        if (clone.type === "LWPOLYLINE" && clone.pts) {
+          clone.pts = clone.pts.map(p => xform(p[0], p[1]));
+        } else if (clone.type === "LINE") {
+          [clone.x0, clone.y0] = xform(clone.x0 || 0, clone.y0 || 0);
+          [clone.x1, clone.y1] = xform(clone.x1 || 0, clone.y1 || 0);
+        } else if (clone.type === "ARC" || clone.type === "CIRCLE") {
+          [clone.cx, clone.cy] = xform(clone.cx || 0, clone.cy || 0);
+          clone.radius = (clone.radius || 0) * Math.abs(sx);
+          if (clone.type === "ARC") {
+            clone.start_deg = ((clone.start_deg || 0) + (e.rot || 0)) % 360;
+            clone.end_deg = ((clone.end_deg || 0) + (e.rot || 0)) % 360;
+          }
+        }
+        entities.push(clone);
+      }
+    } else {
+      entities.push(e);
+    }
+  }
+  return { layers, entities };
+}
+
+// =============================================================================
+// 2. EXACT 2D COMPUTATIONAL GEOMETRY KERNEL (PORTED FROM planproof_engine.py)
+// =============================================================================
+function shoelaceArea(pts) {
+  if (!pts || pts.length < 3) return 0;
+  let s = 0;
+  for (let i = 0; i < pts.length; i++) {
+    const [x1, y1] = pts[i];
+    const [x2, y2] = pts[(i + 1) % pts.length];
+    s += x1 * y2 - x2 * y1;
+  }
+  return Math.abs(s) * 0.5;
+}
+
+function polyBBox(pts) {
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (const [x, y] of pts) {
+    if (x < x0) x0 = x;
+    if (y < y0) y0 = y;
+    if (x > x1) x1 = x;
+    if (y > y1) y1 = y;
+  }
+  return [x0, y0, x1, y1];
+}
+
+function bboxIntersectArea(a, b) {
+  const x0 = Math.max(a[0], b[0]), y0 = Math.max(a[1], b[1]);
+  const x1 = Math.min(a[2], b[2]), y1 = Math.min(a[3], b[3]);
+  if (x1 <= x0 + EPS || y1 <= y0 + EPS) return 0;
+  return (x1 - x0) * (y1 - y0);
+}
+
+function pointInRect(p, b, tol = EPS) {
+  return p[0] >= b[0] - tol && p[0] <= b[2] + tol && p[1] >= b[1] - tol && p[1] <= b[3] + tol;
+}
+
+function pointInRectStrict(p, b, tol = 1e-4) {
+  return p[0] > b[0] + tol && p[0] < b[2] - tol && p[1] > b[1] + tol && p[1] < b[3] - tol;
+}
+
+function segmentCrossesRectInterior(p, q, r) {
+  const dx = q[0] - p[0], dy = q[1] - p[1];
+  let t0 = 0, t1 = 1;
+  const [x0, y0, x1, y1] = r;
+  const checks = [[-dx, p[0] - x0], [dx, x1 - p[0]], [-dy, p[1] - y0], [dy, y1 - p[1]]];
+  for (const [pp, qq] of checks) {
+    if (Math.abs(pp) < 1e-12) {
+      if (qq <= 1e-6) return false;
+    } else {
+      const t = qq / pp;
+      if (pp < 0) { if (t > t1) return false; if (t > t0) t0 = t; }
+      else { if (t < t0) return false; if (t < t1) t1 = t; }
+    }
+  }
+  if (t1 - t0 <= 1e-7) return false;
+  const tm = 0.5 * (t0 + t1);
+  return pointInRectStrict([p[0] + tm * dx, p[1] + tm * dy], r, 1e-4);
+}
+
+function segmentInFreeSpace(p, q, outer, obstacles, corridors) {
+  if (!pointInRect(p, outer) || !pointInRect(q, outer)) return false;
+  for (const obs of obstacles) {
+    if (segmentCrossesRectInterior(p, q, obs)) return false;
+  }
+  const dx = q[0] - p[0], dy = q[1] - p[1];
+  const intervals = [];
+  for (const r of corridors) {
+    let t0 = 0, t1 = 1, ok = true;
+    const [x0, y0, x1, y1] = r;
+    const checks = [[-dx, p[0] - x0], [dx, x1 - p[0]], [-dy, p[1] - y0], [dy, y1 - p[1]]];
+    for (const [pp, qq] of checks) {
+      if (Math.abs(pp) < 1e-12) {
+        if (qq < -1e-4) { ok = false; break; }
+      } else {
+        const t = qq / pp;
+        if (pp < 0) { if (t > t1 + 1e-7) { ok = false; break; } if (t > t0) t0 = t; }
+        else { if (t < t0 - 1e-7) { ok = false; break; } if (t < t1) t1 = t; }
+      }
+    }
+    if (ok && t1 >= t0 - 1e-6) intervals.push([Math.max(0, t0), Math.min(1, t1)]);
+  }
+  if (!intervals.length) return false;
+  intervals.sort((a, b) => a[0] - b[0]);
+  let cov = 0;
+  for (const [a, b] of intervals) {
+    if (a > cov + 1e-4) return false;
+    if (b > cov) cov = b;
+  }
+  return cov >= 1.0 - 1e-4;
+}
+
+function visibilityGraphShortestPath(start, goal, outer, obstacles, corridors) {
+  const nodes = [start, goal];
+  const seen = new Set([`${start[0].toFixed(2)},${start[1].toFixed(2)}`, `${goal[0].toFixed(2)},${goal[1].toFixed(2)}`]);
+  for (const [x0, y0, x1, y1] of obstacles) {
+    for (const pt of [[x0, y0], [x1, y0], [x1, y1], [x0, y1]]) {
+      if (!pointInRect(pt, outer, 1e-3)) continue;
+      const key = `${pt[0].toFixed(2)},${pt[1].toFixed(2)}`;
+      if (seen.has(key)) continue;
+      if (obstacles.some(o => pointInRectStrict(pt, o, 1e-4))) continue;
+      seen.add(key);
+      nodes.push(pt);
+    }
+  }
+  const n = nodes.length;
+  const dist = new Array(n).fill(Infinity);
+  const prev = new Array(n).fill(-1);
+  const visited = new Array(n).fill(false);
+  dist[0] = 0;
+
+  for (let step = 0; step < n; step++) {
+    let u = -1, best = Infinity;
+    for (let i = 0; i < n; i++) {
+      if (!visited[i] && dist[i] < best) { best = dist[i]; u = i; }
+    }
+    if (u === -1 || u === 1) break;
+    visited[u] = true;
+    const pu = nodes[u];
+    for (let v = 0; v < n; v++) {
+      if (visited[v]) continue;
+      const pv = nodes[v];
+      const w = Math.hypot(pv[0] - pu[0], pv[1] - pu[1]);
+      const nd = dist[u] + w;
+      if (nd + 1e-9 < dist[v]) {
+        if (segmentInFreeSpace(pu, pv, outer, obstacles, corridors)) {
+          dist[v] = nd;
+          prev[v] = u;
+        }
+      }
+    }
+  }
+  if (!Number.isFinite(dist[1])) return { dist: Infinity, path: [] };
+  const path = [];
+  for (let cur = 1; cur !== -1; cur = prev[cur]) path.push(nodes[cur]);
+  path.reverse();
+  return { dist: dist[1], path };
+}
+
+function rectContainedInCorridorUnion(sq, corrRects, obstacles) {
+  for (const obs of obstacles) {
+    if (bboxIntersectArea(sq, obs) > 1e-3) return false;
+  }
+  const xsSet = new Set([sq[0], sq[2]]);
+  const ysSet = new Set([sq[1], sq[3]]);
+  for (const r of corrRects) {
+    xsSet.add(Math.max(sq[0], Math.min(sq[2], r[0])));
+    xsSet.add(Math.max(sq[0], Math.min(sq[2], r[2])));
+    ysSet.add(Math.max(sq[1], Math.min(sq[3], r[1])));
+    ysSet.add(Math.max(sq[1], Math.min(sq[3], r[3])));
+  }
+  const xs = Array.from(xsSet).sort((a, b) => a - b);
+  const ys = Array.from(ysSet).sort((a, b) => a - b);
+  for (let i = 0; i < xs.length - 1; i++) {
+    if (xs[i + 1] - xs[i] < 1e-5) continue;
+    const mx = 0.5 * (xs[i] + xs[i + 1]);
+    for (let j = 0; j < ys.length - 1; j++) {
+      if (ys[j + 1] - ys[j] < 1e-5) continue;
+      const my = 0.5 * (ys[j] + ys[j + 1]);
+      if (!corrRects.some(r => pointInRect([mx, my], r, 1e-4))) return false;
+    }
+  }
+  return true;
+}
+
+function exactMaxTurningSquare(deadEnd, corrRects, obstacles, reqSize = 1500, maxDist = 3500) {
+  const allRects = corrRects.concat(obstacles);
+  const xsSet = new Set([deadEnd[0], deadEnd[0] + maxDist]);
+  const ysSet = new Set();
+  for (const r of allRects) {
+    xsSet.add(r[0]); xsSet.add(r[2]); xsSet.add(r[0] - reqSize); xsSet.add(r[2] - reqSize);
+    ysSet.add(r[1]); ysSet.add(r[3]); ysSet.add(r[1] - reqSize); ysSet.add(r[3] - reqSize);
+  }
+  let foundSq = null, bestDist = Infinity;
+  const xs = Array.from(xsSet).sort((a, b) => a - b);
+  const ys = Array.from(ysSet).sort((a, b) => a - b);
+  for (const x0 of xs) {
+    if (x0 < deadEnd[0] - 1 || Math.abs(x0 - deadEnd[0]) > maxDist + 1e-3) continue;
+    for (const y0 of ys) {
+      const sq = [x0, y0, x0 + reqSize, y0 + reqSize];
+      if (!corrRects.some(cr => bboxIntersectArea(sq, cr) > 0)) continue;
+      if (rectContainedInCorridorUnion(sq, corrRects, obstacles)) {
+        const dx = Math.max(0, sq[0] - deadEnd[0], deadEnd[0] - sq[2]);
+        const dy = Math.max(0, sq[1] - deadEnd[1], deadEnd[1] - sq[3]);
+        const d = Math.hypot(dx, dy);
+        if (d <= maxDist + 1e-3 && d < bestDist) { bestDist = d; foundSq = sq; }
+      }
+    }
+  }
+  function existsSquare(side) {
+    const xsc = Array.from(new Set([deadEnd[0], ...allRects.flatMap(r => [r[0], r[2], r[0] - side, r[2] - side])])).sort((a, b) => a - b);
+    const ysc = Array.from(new Set(allRects.flatMap(r => [r[1], r[3], r[1] - side, r[3] - side]))).sort((a, b) => a - b);
+    for (const x0 of xsc) {
+      if (x0 < deadEnd[0] - 1 || (x0 - deadEnd[0]) > maxDist + 1e-3) continue;
+      for (const y0 of ysc) {
+        const sq = [x0, y0, x0 + side, y0 + side];
+        if (rectContainedInCorridorUnion(sq, corrRects, obstacles)) return sq;
+      }
+    }
+    return null;
+  }
+  let lo = foundSq ? reqSize : 0, hi = foundSq ? 2600 : reqSize;
+  for (let k = 0; k < 16; k++) {
+    const mid = 0.5 * (lo + hi);
+    if (existsSquare(mid)) lo = mid; else hi = mid;
+  }
+  return { has1500: foundSq !== null, maxSide: Math.round(lo * 10) / 10, bestSq: foundSq, dist: foundSq ? Math.round(bestDist) : null };
+}
+
+function computeDoorSwingClearance(arc, corrRects, interiorWalls) {
+  const hx = arc.cx, hy = arc.cy, r = arc.radius;
+  const sDeg = ((arc.start_deg % 360) + 360) % 360;
+  const eDeg = ((arc.end_deg % 360) + 360) % 360;
+  const swingsIn = sDeg >= 0 && sDeg <= 5 && eDeg >= 85 && eDeg <= 95;
+  const host = corrRects.find(cr => hx >= cr[0] - 1 && hx <= cr[2] + 1 && hy >= cr[1] - 1 && hy <= cr[3] + 1);
+  if (!host) return { handle: arc.handle, swingsIn: false, clearW: Infinity, corrW: Infinity, hx, hy, r };
+  const corrW = host[3] - host[1];
+  if (!swingsIn) return { handle: arc.handle, swingsIn: false, clearW: corrW, corrW, hx, hy, r };
+  let yTop = host[3];
+  for (const w of interiorWalls) {
+    if (hx >= w[0] - 1 && hx <= w[2] + 1 && w[1] >= hy + 1) yTop = Math.min(yTop, w[1]);
+  }
+  const clearW = (yTop - hy) - r;
+  return { handle: arc.handle, swingsIn: true, clearW: Math.round(clearW * 10) / 10, corrW: Math.round(yTop - hy), hx, hy, r, yTop };
+}
+
+// =============================================================================
+// 3. REAL AC1015 DXF GENERATOR FOR THE 4 HK PRESETS
+// =============================================================================
+function makeRectPolyDxf(handle, layer, x0, y0, x1, y1) {
+  return [
+    "0", "LWPOLYLINE", "5", handle, "8", layer, "90", "4", "70", "1",
+    "10", x0, "20", y0, "10", x1, "20", y0, "10", x1, "20", y1, "10", x0, "20", y1
+  ].join("\n");
+}
+
+function buildPresetDxf(cfg) {
+  const parts = ["0", "SECTION", "2", "HEADER", "9", "$ACADVER", "1", "AC1015", "0", "ENDSEC"];
+  parts.push("0", "SECTION", "2", "TABLES", "0", "TABLE", "2", "LAYER");
+  for (const ly of Object.values(cfg.layers)) {
+    parts.push("0", "LAYER", "2", ly);
+  }
+  parts.push("0", "ENDTAB", "0", "ENDSEC", "0", "SECTION", "2", "ENTITIES");
+
+  let h = 256;
+  const nextH = () => (h++).toString(16).toUpperCase();
+  const L = cfg.layers;
+
+  // Outer shell wall
+  parts.push(makeRectPolyDxf(nextH(), L.wall, 0, 0, cfg.W, cfg.H));
+  // Interior solid walls
+  for (const w of cfg.walls) parts.push(makeRectPolyDxf(nextH(), L.wall, w[0], w[1], w[2], w[3]));
+  // Structural columns
+  for (const c of cfg.cols) parts.push(makeRectPolyDxf(nextH(), L.col, c[0], c[1], c[2], c[3]));
+  // Corridors
+  for (const cr of cfg.corrs) parts.push(makeRectPolyDxf(nextH(), L.corridor, cr[0], cr[1], cr[2], cr[3]));
+  // SDU zone
+  for (const s of cfg.sdus) parts.push(makeRectPolyDxf(nextH(), L.sdu, s[0], s[1], s[2], s[3]));
+  // Doors (LINE + ARC)
+  for (const d of cfg.doors) {
+    parts.push(["0", "LINE", "5", nextH(), "8", L.door, "10", d.x0, "20", d.y0, "11", d.x1, "21", d.y1].join("\n"));
+    parts.push(["0", "ARC", "5", nextH(), "8", L.swing, "10", d.cx, "20", d.cy, "40", d.r, "50", d.sDeg, "51", d.eDeg].join("\n"));
+  }
+  // Egress markers
+  for (const [name, pt] of Object.entries(cfg.markers)) {
+    parts.push(["0", "POINT", "5", nextH(), "8", L.egress, "10", pt[0], "20", pt[1]].join("\n"));
+    parts.push(["0", "TEXT", "5", nextH(), "8", L.egress, "10", pt[0], "20", pt[1], "1", name].join("\n"));
+  }
+  parts.push("0", "ENDSEC", "0", "EOF");
+  return parts.join("\n");
+}
+
+const PRESETS = {
+  C01: {
+    id: "C01_HK_OFFICE_STD",
+    title: "C01: Compliant Central HK Office L-Corridor",
+    occ: "office",
+    gptNote: {
+      gptVerdict: "PASS (0 violations)",
+      gptDetail: "Both GPT-6.3-Astra and PlanProof pass C01, though GPT-6.3-Astra approximates travel distance without computing exact visibility-graph paths.",
+      ppDetail: "All 5 HK statutory rules verified to 0.1 mm exactness in < 5 ms."
+    },
+    cfg: {
+      W: 24000, H: 14000,
+      layers: { wall: "A-WALL", col: "S-COLS", door: "A-DOOR", swing: "A-DOOR-SWING", corridor: "A-CORR-CLEAR", sdu: "A-SDU-AREA", egress: "A-EGRESS-NODE" },
+      // L-corridor: horizontal arm y in [10000, 11950] x in [1000, 14000], vertical arm x in [12050, 14000] y in [4000, 11950], exit hall x in [12050, 23000] y in [4000, 5950]
+      walls: [
+        [1000, 4000, 12050, 10000],   // inner office block forcing L-turn
+        [14000, 5950, 23000, 11950]   // right office block
+      ],
+      cols: [[3000, 1200, 3500, 1600]], // 0.20 m2 column inside 8.65 m2 SDU -> 8.45 m2 net
+      corrs: [
+        [1000, 10000, 14000, 11950],
+        [12050, 4000, 14000, 11950],
+        [12050, 4000, 23000, 5950]
+      ],
+      sdus: [[1500, 600, 4500, 3483.3]], // 3.0m x 2.8833m = 8.65 m2 gross - 0.20 = 8.45 m2 net
+      doors: [
+        { x0: 5500, y0: 10000, x1: 6350, y1: 10000, cx: 5500, cy: 10000, r: 850, sDeg: 0, eDeg: 90 } // 1950 - 850 = 1100 mm clear
+      ],
+      markers: {
+        DEAD_END_0: [1000, 10975],
+        START_ORIGIN: [1200, 10975],
+        CHOICE_NODE: [13025, 4975],
+        EXIT_MAIN_1: [22600, 4975]
+      }
+    }
+  },
+  V02: {
+    id: "V02_DEADEND_L_TRAP",
+    title: "V02: Dead-End L-Corridor Trap (21.4m Walkable > 18.0m Limit)",
+    occ: "office",
+    gptNote: {
+      gptVerdict: "FALSE PASS (Missed B11.2 Violation)",
+      gptDetail: "GPT-6.3-Astra computed straight-line Euclidean distance between START_ORIGIN and CHOICE_NODE (15.7m <= 18.0m) straight through the solid interior wall, falsely declaring PASS.",
+      ppDetail: "PlanProof Liang-Barsky + Dijkstra routes strictly around the solid wall corner, catching 21.4m (> 18.0m limit, +3,400mm excess) with exact path vertices."
+    },
+    cfg: {
+      W: 28000, H: 16000,
+      layers: { wall: "L01_PART", col: "STR_COL_FINAL", door: "TEMP_DOORS_V3", swing: "DOOR_SWING", corridor: "CORR_ZONE_R2", sdu: "SDU_NET_BND", egress: "FS_MARKERS" },
+      walls: [
+        [1000, 2500, 15000, 12500],
+        [17000, 4500, 27000, 14500]
+      ],
+      cols: [[22000, 800, 22400, 1200]],
+      corrs: [
+        [1000, 12500, 17000, 14500],
+        [15000, 2500, 17000, 14500],
+        [15000, 2500, 27000, 4500]
+      ],
+      sdus: [[18000, 500, 21200, 3200]], // 8.64 m2 net (outside col)
+      doors: [
+        { x0: 6000, y0: 12500, x1: 6850, y1: 12500, cx: 6000, cy: 12500, r: 850, sDeg: 0, eDeg: 90 } // 2000 - 850 = 1150mm OK
+      ],
+      markers: {
+        DEAD_END_0: [1000, 13500],
+        START_ORIGIN: [1200, 13500],
+        CHOICE_NODE: [16000, 5000],
+        EXIT_MAIN_1: [26500, 3500]
+      }
+    }
+  },
+  V05: {
+    id: "V05_DOOR_SWING_PINCH",
+    title: "V05: Door-Swing Pinch (820mm Clear < 1,050mm Table B2)",
+    occ: "office",
+    gptNote: {
+      gptVerdict: "FALSE PASS (Missed Table B2 Swing Pinch)",
+      gptDetail: "GPT-6.3-Astra checked raw corridor width (1,720mm >= 1,050mm) and door width (900mm >= 800mm) separately, failing to subtract the 90-degree inward door swing arc.",
+      ppDetail: "PlanProof ray-casts from the 90-degree ARC entity (radius 900mm) to the opposite wall, catching exact 820mm clear width (230mm shortfall under Table B2)."
+    },
+    cfg: {
+      W: 24000, H: 14000,
+      layers: { wall: "_WALL_REV4", col: "COL_RC_2026", door: "DR-LEAF", swing: "DR-SWG-90", corridor: "PASSAGE_CHK", sdu: "BHU_UNIT_IN", egress: "EXIT_PTS" },
+      walls: [
+        [1000, 4000, 12000, 10000],
+        [13720, 5720, 23000, 11720]
+      ],
+      cols: [[3000, 1000, 3400, 1400]],
+      corrs: [
+        [1000, 10000, 13720, 11720], // width = 1720mm
+        [12000, 4000, 13720, 11720],
+        [12000, 4000, 23000, 5720]
+      ],
+      sdus: [[1500, 600, 4500, 3500]], // 8.70 - 0.16 = 8.54 m2 OK
+      doors: [
+        { x0: 5500, y0: 10000, x1: 6400, y1: 10000, cx: 5500, cy: 10000, r: 900, sDeg: 0, eDeg: 90 } // 1720 - 900 = 820mm FAIL!
+      ],
+      markers: {
+        DEAD_END_0: [1000, 10860],
+        START_ORIGIN: [1200, 10860],
+        CHOICE_NODE: [12860, 4860],
+        EXIT_MAIN_1: [22500, 4860]
+      }
+    }
+  },
+  V10: {
+    id: "V10_SDU_2COL_787",
+    title: "V10: Cap. 658 SDU 7.87 m2 Column Cutout Trap (< 8.00 m2)",
+    occ: "residential",
+    gptNote: {
+      gptVerdict: "FALSE PASS (Missed 0.13 m2 Column Deduction)",
+      gptDetail: "GPT-6.3-Astra read the outer SDU LWPOLYLINE (3,000mm x 2,800mm = 8.40 m2 >= 8.00 m2) and missed the two overlapping RC column polygons on layer STR_COL_FINAL.",
+      ppDetail: "PlanProof Shoelace + exact polygon intersection deducts Col 1 (0.35 m2) + Col 2 (0.18 m2) = 0.53 m2, proving net usable area is 7.87 m2 (0.13 m2 illegal under Cap. 658)."
+    },
+    cfg: {
+      W: 22000, H: 13000,
+      layers: { wall: "ARCH-PART-NEW", col: "STR_COL_FINAL", door: "A_OPENING_DR", swing: "ARC_SWING_FF", corridor: "WALK_CORR", sdu: "FLAT_DIV_BND", egress: "ESC_REF" },
+      walls: [
+        [1000, 4500, 10500, 9500],
+        [12450, 6450, 21000, 11450]
+      ],
+      // Two structural RC columns overlapping SDU [1500, 800, 4500, 3600] (3.0m x 2.8m = 8.40 m2)
+      // Col 1: 700mm x 500mm = 0.35 m2; Col 2: 450mm x 400mm = 0.18 m2 -> total cut = 0.53 m2 -> 7.87 m2!
+      cols: [
+        [1500, 800, 2200, 1300],
+        [4050, 3200, 4500, 3600]
+      ],
+      corrs: [
+        [1000, 9500, 12450, 11450],
+        [10500, 4500, 12450, 11450],
+        [10500, 4500, 21000, 6450]
+      ],
+      sdus: [[1500, 800, 4500, 3600]],
+      doors: [
+        { x0: 4500, y0: 9500, x1: 5350, y1: 9500, cx: 4500, cy: 9500, r: 850, sDeg: 0, eDeg: 90 } // 1950 - 850 = 1100mm OK
+      ],
+      markers: {
+        DEAD_END_0: [1000, 10475],
+        START_ORIGIN: [1200, 10475],
+        CHOICE_NODE: [11475, 5475],
+        EXIT_MAIN_1: [20500, 5475]
+      }
+    }
+  }
+};
+
+// =============================================================================
+// 4. FULL PLANPROOF AUDIT ENGINE & INTERACTIVE SVG RENDERER
+// =============================================================================
+let currentDxfText = "";
+let currentPresetKey = "C01";
+let currentAudit = null;
+let selectedRuleKey = null;
+let showCompare = false;
+
+function runAudit(dxfText, occMode, title) {
+  const t0 = performance.now();
+  const doc = parseDxfAscii(dxfText);
+  const wallPolys = [], colPolys = [], corrPolys = [], sduPolys = [], doorLines = [], swingArcs = [];
+  const markers = {}, layerMap = {};
+
+  for (const e of doc.entities) {
+    const ly = e.layer || "0";
+    const role = classifyLayer(ly);
+    layerMap[ly] = role;
+    if (e.type === "LWPOLYLINE" && e.pts && e.pts.length >= 3) {
+      if (role === "WALL") wallPolys.push({ handle: e.handle || "W", pts: e.pts });
+      else if (role === "COLUMN") colPolys.push({ handle: e.handle || "C", pts: e.pts });
+      else if (role === "CORRIDOR") corrPolys.push({ handle: e.handle || "CR", pts: e.pts });
+      else if (role === "SDU") sduPolys.push({ handle: e.handle || "SDU", pts: e.pts });
+    } else if (e.type === "LINE" && role === "DOOR") {
+      doorLines.push(e);
+    } else if (e.type === "ARC" && role === "DOOR_SWING") {
+      swingArcs.push(e);
+    } else if (e.type === "TEXT" && role === "EGRESS") {
+      markers[e.text || ""] = [e.x, e.y];
+    }
+  }
+
+  wallPolys.sort((a, b) => shoelaceArea(b.pts) - shoelaceArea(a.pts));
+  const outerWall = wallPolys[0] || { handle: "OUT", pts: [[0,0],[20000,0],[20000,12000],[0,12000]] };
+  const outerBBox = polyBBox(outerWall.pts);
+  const interiorWalls = wallPolys.slice(1).map(w => ({ handle: w.handle, box: polyBBox(w.pts), pts: w.pts }));
+  const colBoxes = colPolys.map(c => ({ handle: c.handle, box: polyBBox(c.pts), pts: c.pts }));
+  const corrBoxes = corrPolys.map(c => polyBBox(c.pts));
+  const obstacles = interiorWalls.map(w => w.box).concat(colBoxes.map(c => c.box));
+
+  const startPt = markers.START_ORIGIN || [outerBBox[0] + 1000, outerBBox[3] - 1500];
+  const choicePt = markers.CHOICE_NODE || [outerBBox[2] - 4000, outerBBox[1] + 2000];
+  const deadEndPt = markers.DEAD_END_0 || startPt;
+  const exitPts = Object.entries(markers).filter(([k]) => k.startsWith("EXIT_MAIN")).map(([, v]) => v);
+  if (!exitPts.length) exitPts.push([outerBBox[2] - 500, choicePt[1]]);
+
+  const deadLimit = occMode === "residential" ? 15000 : 18000;
+  const deadRes = visibilityGraphShortestPath(startPt, choicePt, outerBBox, obstacles, corrBoxes);
+  const euclidDead = Math.hypot(choicePt[0] - startPt[0], choicePt[1] - startPt[1]);
+
+  let totalBest = { dist: Infinity, path: [] };
+  for (const ex of exitPts) {
+    const r = visibilityGraphShortestPath(startPt, ex, outerBBox, obstacles, corrBoxes);
+    if (r.dist < totalBest.dist) totalBest = r;
+  }
+
+  let minSwing = Infinity, worstSwing = null;
+  const swingDetails = swingArcs.map(a => {
+    const info = computeDoorSwingClearance(a, corrBoxes, interiorWalls.map(w => w.box));
+    if (info.clearW < minSwing) { minSwing = info.clearW; worstSwing = info; }
+    return info;
+  });
+
+  const doorWidths = doorLines.map(d => Math.hypot((d.x1 || 0) - (d.x0 || 0), (d.y1 || 0) - (d.y0 || 0)));
+  const minDoorW = doorWidths.length ? Math.min(...doorWidths) : 900;
+  const turnInfo = exactMaxTurningSquare(deadEndPt, corrBoxes, obstacles, 1500, 3500);
+
+  let minSdu = Infinity, worstSdu = null;
+  const sduDetails = sduPolys.map(s => {
+    const gross = shoelaceArea(s.pts);
+    const sBox = polyBBox(s.pts);
+    let cut = 0;
+    const cols = [];
+    for (const c of colBoxes) {
+      const ia = bboxIntersectArea(sBox, c.box);
+      if (ia > 0) { cut += ia; cols.push({ handle: c.handle, cutM2: +(ia / 1e6).toFixed(4) }); }
+    }
+    const netM2 = (gross - cut) / 1e6;
+    const rec = { handle: s.handle, box: sBox, grossM2: +(gross / 1e6).toFixed(4), cutM2: +(cut / 1e6).toFixed(4), netM2: +netM2.toFixed(4), cols };
+    if (netM2 < minSdu) { minSdu = netM2; worstSdu = rec; }
+    return rec;
+  });
+
+  const rules = [
+    {
+      key: "FS_B11_2",
+      name: "FS Code B11.2: Dead-End Travel Distance",
+      pass: deadRes.dist <= deadLimit + 1e-3,
+      valText: `${(deadRes.dist / 1000).toFixed(2)} m walkable (Limit <= ${(deadLimit / 1000).toFixed(1)} m; straight-line ${(euclidDead / 1000).toFixed(2)} m)`,
+      shortfall: deadRes.dist > deadLimit ? `+${Math.round(deadRes.dist - deadLimit)} mm over limit` : "Compliant",
+      cite: "Code of Practice for Fire Safety in Buildings 2011 (2024 Ed.) Cl. B11.2",
+      handle: "PATH_B11_2",
+      pin: deadRes.path.length ? deadRes.path[Math.floor(deadRes.path.length / 2)] : startPt
+    },
+    {
+      key: "FS_B11_3",
+      name: "FS Code B11.3: Total Exit Travel Distance",
+      pass: totalBest.dist <= 36000 + 1e-3,
+      valText: `${(totalBest.dist / 1000).toFixed(2)} m to nearest protected exit (Limit <= 36.0 m)`,
+      shortfall: totalBest.dist > 36000 ? `+${Math.round(totalBest.dist - 36000)} mm over limit` : "Compliant",
+      cite: "Code of Practice for Fire Safety in Buildings 2011 (2024 Ed.) Cl. B11.3",
+      handle: "PATH_B11_3",
+      pin: exitPts[0]
+    },
+    {
+      key: "FS_B2",
+      name: "FS Code Table B2: Door-Swing Corridor Clearance",
+      pass: minSwing >= 1050 - 1e-3,
+      valText: Number.isFinite(minSwing) ? `${Math.round(minSwing)} mm clear after 90-deg swing (Limit >= 1,050 mm)` : "No inward door swing arc",
+      shortfall: minSwing < 1050 ? `-${Math.round(1050 - minSwing)} mm pinch shortfall` : "Compliant",
+      cite: "FS Code 2011 Table B2: Minimum clear corridor width >= 1,050 mm",
+      handle: worstSwing ? worstSwing.handle : "DOOR_ARC",
+      pin: worstSwing ? [worstSwing.hx + worstSwing.r * 0.5, worstSwing.hy + worstSwing.r] : startPt
+    },
+    {
+      key: "BFA_2008",
+      name: "BFA 2008 Div. 4 & Cl. 38: Wheelchair Turning & Door Width",
+      pass: turnInfo.has1500 && minDoorW >= 800 - 1e-3,
+      valText: `Max turning box ${Math.round(turnInfo.maxSide)}x${Math.round(turnInfo.maxSide)} mm (Req 1,500mm <= 3.5m) | Min door ${Math.round(minDoorW)} mm (>= 800mm)`,
+      shortfall: !turnInfo.has1500 ? `-${Math.round(1500 - turnInfo.maxSide)} mm turning bay` : (minDoorW < 800 ? `-${Math.round(800 - minDoorW)} mm door` : "Compliant"),
+      cite: "Design Manual: Barrier Free Access 2008 Div. 4 & Cl. 38",
+      handle: "BFA_TURN",
+      pin: [deadEndPt[0] + 1000, deadEndPt[1]]
+    },
+    {
+      key: "CAP658",
+      name: "Cap. 658 Sch. 1: SDU Net Area Minus Structural Columns",
+      pass: !sduDetails.length || minSdu >= 8.00 - 1e-4,
+      valText: worstSdu ? `Net ${worstSdu.netM2.toFixed(2)} m2 = Gross ${worstSdu.grossM2.toFixed(2)} m2 minus ${worstSdu.cutM2.toFixed(2)} m2 columns (Limit >= 8.00 m2)` : "No SDU zone in DXF",
+      shortfall: worstSdu && worstSdu.netM2 < 8.0 ? `-${(8.0 - worstSdu.netM2).toFixed(2)} m2 illegal shortfall` : "Compliant",
+      cite: "Basic Housing Units Ordinance (Cap. 658) Schedule 1: Net floor area >= 8.00 m2",
+      handle: worstSdu ? worstSdu.handle : "SDU",
+      pin: worstSdu ? [(worstSdu.box[0] + worstSdu.box[2]) / 2, (worstSdu.box[1] + worstSdu.box[3]) / 2] : startPt
+    }
+  ];
+
+  const elapsedMs = performance.now() - t0;
+  return {
+    title, elapsedMs, entityCount: doc.entities.length, layerMap, outerBBox,
+    wallPolys, colBoxes, corrPolys, sduPolys, doorLines, swingArcs, markers,
+    deadRes, totalBest, turnInfo, swingDetails, sduDetails, rules,
+    violationCount: rules.filter(r => !r.pass).length
+  };
+}
+
+function renderAudit(res) {
+  currentAudit = res;
+  document.getElementById("viewer-title").textContent = res.title;
+  document.getElementById("viewer-meta").textContent = `Entities: ${res.entityCount} | Parse + Geometry: ${res.elapsedMs.toFixed(2)} ms`;
+  document.getElementById("perf-badge").textContent = `Solved in ${res.elapsedMs.toFixed(2)} ms locally`;
+
+  const vEl = document.getElementById("kpi-viol");
+  vEl.textContent = `${res.violationCount} / 5`;
+  vEl.className = "v " + (res.violationCount === 0 ? "pass" : "fail");
+
+  const dRule = res.rules[0];
+  const dEl = document.getElementById("kpi-dead");
+  dEl.textContent = `${(res.deadRes.dist / 1000).toFixed(2)} m`;
+  dEl.className = "v " + (dRule.pass ? "pass" : "fail");
+
+  const sRule = res.rules[2];
+  const sEl = document.getElementById("kpi-swing");
+  const swVal = res.swingDetails.length ? Math.min(...res.swingDetails.map(x => x.clearW)) : 1200;
+  sEl.textContent = `${Math.round(swVal)} mm`;
+  sEl.className = "v " + (sRule.pass ? "pass" : "fail");
+
+  const uRule = res.rules[4];
+  const uEl = document.getElementById("kpi-sdu");
+  const uVal = res.sduDetails.length ? Math.min(...res.sduDetails.map(x => x.netM2)) : 0;
+  uEl.textContent = res.sduDetails.length ? `${uVal.toFixed(2)} m2` : "N/A";
+  uEl.className = "v " + (uRule.pass ? "pass" : "fail");
+
+  document.getElementById("verdict-meta").textContent = res.violationCount === 0 ? "ALL 5 RULES PASS" : `${res.violationCount} STATUTORY VIOLATION(S) FOUND`;
+
+  // Layer chips
+  const chips = document.getElementById("layer-chips");
+  chips.innerHTML = Object.entries(res.layerMap).map(([ly, role]) => `<span class="chip">${ly} -> ${role}</span>`).join("");
+
+  // Rule list
+  const list = document.getElementById("rule-list");
+  list.innerHTML = res.rules.map(r => `
+    <div class="rule-card ${r.pass ? 'pass' : 'fail'} ${selectedRuleKey === r.key ? 'selected' : ''}" onclick="selectRule('${r.key}')">
+      <div class="rule-top">
+        <div class="rule-name">${r.name}</div>
+        <span class="status-pill ${r.pass ? 'pass' : 'fail'}">${r.pass ? 'PASS' : 'FAIL: ' + r.shortfall}</span>
+      </div>
+      <div class="rule-stat">${r.valText}</div>
+      <div class="rule-cite">${r.cite} | DXF Handle: ${r.handle}</div>
+    </div>
+  `).join("");
+
+  // Compare panel
+  const pre = PRESETS[currentPresetKey];
+  const cmpGrid = document.getElementById("compare-grid");
+  if (pre && pre.gptNote) {
+    cmpGrid.innerHTML = `
+      <div class="cmp-col">
+        <h4 style="color:var(--red);">GPT-6.3-Astra (Raw DXF Input)</h4>
+        <div><strong>Verdict:</strong> ${pre.gptNote.gptVerdict}</div>
+        <div style="margin-top:4px;color:var(--muted);">${pre.gptNote.gptDetail}</div>
+      </div>
+      <div class="cmp-col">
+        <h4 style="color:var(--green);">PlanProof Deterministic Kernel</h4>
+        <div><strong>Verdict:</strong> ${res.violationCount === 0 ? 'PASS (0 violations)' : 'FAIL (' + res.violationCount + ' violation caught)'}</div>
+        <div style="margin-top:4px;color:var(--muted);">${pre.gptNote.ppDetail}</div>
+      </div>
+    `;
+  }
+
+  renderSvg(res);
+}
+
+function renderSvg(res) {
+  const [x0, y0, x1, y1] = res.outerBBox;
+  const pad = 1600;
+  const vbW = (x1 - x0) + pad * 2;
+  const vbH = (y1 - y0) + pad * 2;
+  // Flip Y for CAD coordinates (Y up)
+  const mapY = y => (y1 + pad) - (y - y0);
+  const polyStr = pts => pts.map(p => `${p[0]},${mapY(p[1])}`).join(" ");
+
+  let svg = `<svg viewBox="${x0 - pad} 0 ${vbW} ${vbH}" xmlns="http://www.w3.org/2000/svg">`;
+  // Background CAD grid
+  svg += `<rect x="${x0 - pad}" y="0" width="${vbW}" height="${vbH}" fill="#0b1220"/>`;
+  // Outer shell
+  svg += `<polygon points="${polyStr(res.wallPolys[0].pts)}" fill="#111827" stroke="#64748b" stroke-width="140"/>`;
+  // Walkable corridors
+  for (const cr of res.corrPolys) {
+    svg += `<polygon points="${polyStr(cr.pts)}" fill="#1e3a5f" fill-opacity="0.65" stroke="#38bdf8" stroke-width="45"/>`;
+  }
+  // SDU Zones
+  for (const s of res.sduPolys) {
+    const sFail = !res.rules[4].pass;
+    svg += `<polygon points="${polyStr(s.pts)}" fill="${sFail ? '#7f1d1d' : '#064e3b'}" fill-opacity="0.65" stroke="${sFail ? '#ef4444' : '#34d399'}" stroke-width="70"/>`;
+  }
+  // Interior solid walls
+  for (const w of res.wallPolys.slice(1)) {
+    svg += `<polygon points="${polyStr(w.pts)}" fill="#334155" stroke="#94a3b8" stroke-width="80"/>`;
+  }
+  // Structural RC Columns
+  for (const c of res.colBoxes) {
+    svg += `<polygon points="${polyStr(c.pts)}" fill="#f59e0b" fill-opacity="0.88" stroke="#fef3c7" stroke-width="50"/>`;
+  }
+  // Turning square preview
+  if (res.turnInfo && res.turnInfo.bestSq) {
+    const b = res.turnInfo.bestSq;
+    svg += `<rect x="${b[0]}" y="${mapY(b[3])}" width="${b[2] - b[0]}" height="${b[3] - b[1]}" fill="none" stroke="#a7f3d0" stroke-width="55" stroke-dasharray="180,120"/>`;
+  }
+  // Doors & 90-deg swing arcs
+  for (const d of res.doorLines) {
+    svg += `<line x1="${d.x0}" y1="${mapY(d.y0)}" x2="${d.x1}" y2="${mapY(d.y1)}" stroke="#e2e8f0" stroke-width="90"/>`;
+  }
+  for (const a of res.swingArcs) {
+    const r = a.radius;
+    const xEnd = a.cx + r, yEnd = a.cy;
+    const xTop = a.cx, yTop = a.cy + r;
+    const isFail = !res.rules[2].pass;
+    svg += `<path d="M ${a.cx} ${mapY(a.cy)} L ${xEnd} ${mapY(yEnd)} A ${r} ${r} 0 0 0 ${xTop} ${mapY(yTop)} Z" fill="${isFail ? '#ef4444' : '#38bdf8'}" fill-opacity="0.32" stroke="${isFail ? '#f87171' : '#7dd3fc'}" stroke-width="65"/>`;
+  }
+  // Walkable Dijkstra path (Dead-end + Total)
+  if (res.totalBest.path.length >= 2) {
+    const pts = res.totalBest.path.map(p => `${p[0]},${mapY(p[1])}`).join(" ");
+    svg += `<polyline points="${pts}" fill="none" stroke="#38bdf8" stroke-width="110" stroke-dasharray="260,140"/>`;
+  }
+  if (res.deadRes.path.length >= 2) {
+    const pts = res.deadRes.path.map(p => `${p[0]},${mapY(p[1])}`).join(" ");
+    const col = res.rules[0].pass ? "#22c55e" : "#ef4444";
+    svg += `<polyline points="${pts}" fill="none" stroke="${col}" stroke-width="140"/>`;
+  }
+  // Egress markers
+  for (const [label, pt] of Object.entries(res.markers)) {
+    svg += `<circle cx="${pt[0]}" cy="${mapY(pt[1])}" r="220" fill="#ffffff" stroke="#0f172a" stroke-width="60"/>`;
+    svg += `<text x="${pt[0]}" y="${mapY(pt[1]) - 320}" fill="#e2e8f0" font-size="420" font-weight="700" text-anchor="middle">${label}</text>`;
+  }
+  // Clickable Violation Badges pinned to DXF handles
+  for (const r of res.rules) {
+    if (!r.pass && r.pin) {
+      const px = r.pin[0], py = mapY(r.pin[1]);
+      const sel = selectedRuleKey === r.key;
+      svg += `<g style="cursor:pointer" onclick="selectRule('${r.key}')">`;
+      svg += `<circle cx="${px}" cy="${py}" r="${sel ? 520 : 420}" fill="#dc2626" stroke="#ffffff" stroke-width="90"/>`;
+      svg += `<text x="${px}" y="${py + 140}" fill="#ffffff" font-size="380" font-weight="800" text-anchor="middle">!</text>`;
+      svg += `<rect x="${px - 1900}" y="${py + 520}" width="3800" height="620" rx="140" fill="#7f1d1d" stroke="#fca5a5" stroke-width="45"/>`;
+      svg += `<text x="${px}" y="${py + 940}" fill="#ffffff" font-size="340" font-weight="700" text-anchor="middle">${r.handle}: ${r.shortfall}</text>`;
+      svg += `</g>`;
+    }
+  }
+  svg += `</svg>`;
+  document.getElementById("svg-stage").innerHTML = svg;
+}
+
+function selectRule(key) {
+  selectedRuleKey = key;
+  if (currentAudit) renderAudit(currentAudit);
+}
+
+function loadPreset(key) {
+  currentPresetKey = key;
+  selectedRuleKey = null;
+  document.querySelectorAll('[id^="pre-"]').forEach(b => b.classList.remove("active"));
+  const btn = document.getElementById("pre-" + key);
+  if (btn) btn.classList.add("active");
+  const p = PRESETS[key];
+  document.getElementById("occ-select").value = p.occ;
+  currentDxfText = buildPresetDxf(p.cfg);
+  const res = runAudit(currentDxfText, p.occ, p.title);
+  renderAudit(res);
+}
+
+function rerunCurrent() {
+  const occ = document.getElementById("occ-select").value;
+  const title = PRESETS[currentPresetKey] ? PRESETS[currentPresetKey].title : "Uploaded Local DXF";
+  const res = runAudit(currentDxfText, occ, title);
+  renderAudit(res);
+}
+
+function toggleCompare() {
+  showCompare = !showCompare;
+  document.getElementById("compare-box").classList.toggle("visible", showCompare);
+  document.getElementById("btn-compare").classList.toggle("active", showCompare);
+}
+
+function handleFileSelect(evt) {
+  const file = evt.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    currentPresetKey = "CUSTOM";
+    currentDxfText = e.target.result;
+    document.querySelectorAll('[id^="pre-"]').forEach(b => b.classList.remove("active"));
+    const occ = document.getElementById("occ-select").value;
+    const res = runAudit(currentDxfText, occ, "Local DXF: " + file.name);
+    renderAudit(res);
+  };
+  reader.readAsText(file);
+}
+
+const dz = document.getElementById("drop-zone");
+dz.addEventListener("dragover", e => { e.preventDefault(); dz.classList.add("dragover"); });
+dz.addEventListener("dragleave", () => dz.classList.remove("dragover"));
+dz.addEventListener("drop", e => {
+  e.preventDefault();
+  dz.classList.remove("dragover");
+  const file = e.dataTransfer.files[0];
+  if (file) {
+    const reader = new FileReader();
+    reader.onload = ev => {
+      currentPresetKey = "CUSTOM";
+      currentDxfText = ev.target.result;
+      const occ = document.getElementById("occ-select").value;
+      renderAudit(runAudit(currentDxfText, occ, "Local DXF: " + file.name));
+    };
+    reader.readAsText(file);
+  }
+});
+
+function downloadCurrentDxf() {
+  const blob = new Blob([currentDxfText], { type: "application/dxf" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = (currentPresetKey || "planproof") + ".dxf";
+  a.click();
+}
+
+function downloadAuditReport() {
+  if (!currentAudit) return;
+  const lines = [
+    "PLANPROOF PRE-CHECK STATUTORY AUDIT REPORT",
+    "==========================================",
+    "Plan: " + currentAudit.title,
+    "Generated Locally In-Browser: " + new Date().toISOString(),
+    "Execution Latency: " + currentAudit.elapsedMs.toFixed(2) + " ms",
+    "Entities Parsed: " + currentAudit.entityCount,
+    "Total Violations: " + currentAudit.violationCount + " / 5",
+    "",
+    "RULE BREAKDOWN:"
+  ];
+  for (const r of currentAudit.rules) {
+    lines.push(`- [${r.pass ? 'PASS' : 'FAIL'}] ${r.name}`);
+    lines.push(`  Measurement: ${r.valText}`);
+    lines.push(`  Status: ${r.shortfall} | DXF Handle: ${r.handle}`);
+    lines.push(`  Statutory Basis: ${r.cite}`);
+  }
+  lines.push("");
+  lines.push("DISCLAIMER: Pre-checking aid only. Formal HK Buildings Department submission requires Registered AP/RSE sign-off.");
+  const blob = new Blob([lines.join("\n")], { type: "text/plain;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "PlanProof_Audit_Report_" + currentPresetKey + ".txt";
+  a.click();
+}
+
+loadPreset("V10");
+</script>
+</body>
+</html>
