@@ -453,21 +453,95 @@ function setSimMode(m) {
   }
 }
 
-function parseLoadCsvText(csvText) {
-  const lines = String(csvText || "").trim().split(/\r?\n/).filter(l => l.trim() !== "");
-  const vals = [];
-  for (const ln of lines) {
-    const parts = ln.split(",").map(s => s.trim());
-    // Take last numeric column on each row (supports "kw", "time,kw", "slot,time,kw")
-    for (let i = parts.length - 1; i >= 0; i--) {
-      const n = parseFloat(parts[i]);
-      if (Number.isFinite(n) && n >= 0) { vals.push(n); break; }
+function parseCsvRfc4180Rows(text) {
+  const rows = [];
+  let row = [], field = "", inQuotes = false;
+  const s = String(text || "").replace(/\r\n/g, "\n").replace(/\r/g, "\n");
+  for (let i = 0; i < s.length; i++) {
+    const ch = s[i];
+    if (inQuotes) {
+      if (ch === '"') {
+        if (s[i + 1] === '"') { field += '"'; i++; }
+        else inQuotes = false;
+      } else {
+        field += ch;
+      }
+    } else {
+      if (ch === '"') inQuotes = true;
+      else if (ch === ',') { row.push(field.trim()); field = ""; }
+      else if (ch === '\n') {
+        row.push(field.trim());
+        if (row.some(c => c !== "")) rows.push(row);
+        row = []; field = "";
+      } else {
+        field += ch;
+      }
     }
-    if (vals.length >= 48) break;
   }
-  if (vals.length < 4) return null;
-  while (vals.length < 48) vals.push(vals[vals.length - 1]);
-  return vals.slice(0, 48);
+  row.push(field.trim());
+  if (row.some(c => c !== "")) rows.push(row);
+  return rows;
+}
+
+function parseStrictNonNegNum(cell) {
+  const raw = String(cell == null ? "" : cell).trim();
+  if (raw === "") return NaN;
+  const n = Number(raw);
+  return Number.isFinite(n) && n >= 0 ? n : NaN;
+}
+
+function parseLoadCsvText(csvText) {
+  const rows = parseCsvRfc4180Rows(csvText);
+  if (!rows.length) {
+    return { ok: false, vals: null, rawVals: [], invalidRows: 0, error: "CSV is empty." };
+  }
+
+  // Detect optional header row and target kW/load column index
+  let startRow = 0;
+  let kwCol = -1;
+  const firstRow = rows[0];
+  const firstRowHasHeader = firstRow.every(c => !Number.isFinite(parseStrictNonNegNum(c)));
+  if (firstRowHasHeader) {
+    startRow = 1;
+    const hdrIdx = firstRow.findIndex(c => /^(kw|load|load_kw|power|power_kw|demand|demand_kw)$/i.test(c) || /kw|load|power/i.test(c));
+    kwCol = hdrIdx >= 0 ? hdrIdx : (firstRow.length >= 2 ? firstRow.length - 1 : 0);
+  }
+
+  const rawVals = [];
+  let invalidRows = 0;
+  for (let r = startRow; r < rows.length; r++) {
+    const cols = rows[r];
+    const colIdx = kwCol >= 0 ? kwCol : (cols.length >= 2 ? cols.length - 1 : 0);
+    if (colIdx >= cols.length) { invalidRows++; continue; }
+    const n = parseStrictNonNegNum(cols[colIdx]);
+    if (Number.isFinite(n)) {
+      rawVals.push(n);
+    } else {
+      invalidRows++;
+    }
+    if (rawVals.length >= 48) break;
+  }
+
+  if (rawVals.length < 2) {
+    return {
+      ok: false,
+      vals: null,
+      rawVals,
+      invalidRows,
+      error: `CSV rejected: found only ${rawVals.length} valid non-negative finite kW row(s) and ${invalidRows} invalid row(s). Provide at least 2 valid kW values.`
+    };
+  }
+
+  const padded = rawVals.slice();
+  while (padded.length < 48) padded.push(padded[padded.length - 1]);
+  return {
+    ok: true,
+    vals: padded.slice(0, 48),
+    rawVals,
+    invalidRows,
+    warning: invalidRows > 0 ? `Skipped ${invalidRows} invalid kW row(s) (non-numeric, negative, or non-finite).` : "",
+    error: null
+  };
 }
 
 function handleLoadCsv(evt) {
@@ -476,12 +550,14 @@ function handleLoadCsv(evt) {
   const reader = new FileReader();
   reader.onload = e => {
     const parsed = parseLoadCsvText(e.target.result);
-    if (!parsed) {
-      alert("Load CSV needs at least 4 numeric kW rows (e.g. time,kw or single column of 48 half-hour kW values).");
+    if (!parsed.ok) {
+      const co = document.getElementById("sim-callout");
+      if (co) co.innerHTML = `<div class="callout callout-red"><strong>CSV Upload Error:</strong> ${parsed.error}</div>`;
+      if (typeof alert === "function") alert(parsed.error);
       return;
     }
-    activeBaseKw = parsed;
-    activeLoadLabel = "Local CSV: " + file.name;
+    activeBaseKw = parsed.vals;
+    activeLoadLabel = "Local CSV: " + file.name + (parsed.invalidRows > 0 ? ` (${parsed.invalidRows} invalid rows skipped)` : "");
     document.getElementById("btn-reset-load").style.display = "inline-block";
     setSimMode(simMode);
   };
@@ -498,7 +574,12 @@ function resetDefaultLoad() {
 // =============================================================================
 // 2. EXACT 2026 HK TARIFF & SCOPE 2 CALCULATOR (SHARED BY MODULES 2, 3B & 4)
 // =============================================================================
+const VALID_TARIFFS = new Set(["CLP_Bulk", "CLP_LPT", "HKE_MD", "HKE_MD_LV"]);
+
 function computeTariffExact(t, rawPkKva, rawOffKva, rawPkKwh, rawOffKwh, rawFuelC) {
+  if (!VALID_TARIFFS.has(t)) {
+    throw new Error(`Unknown tariff key "${t}". Allowed values: CLP_Bulk, CLP_LPT, HKE_MD, HKE_MD_LV.`);
+  }
   const pkKva = safeNonNeg(rawPkKva, 0);
   const offKva = safeNonNeg(rawOffKva, 0);
   const pkKwh = safeNonNeg(rawPkKwh, 0);
@@ -535,7 +616,7 @@ function computeTariffExact(t, rawPkKva, rawOffKva, rawPkKwh, rawOffKwh, rawFuel
     hlfr = (h1 * 5.2 + h2 * 10.5) / 100;
     fuel = (totKwh * fuelC) / 100;
     co2Kg = totKwh * 0.34;
-  } else {
+  } else if (t === "HKE_MD" || t === "HKE_MD_LV") {
     const dMax = totKwh === 0 && pkKva === 0 && offKva === 0 ? 0 : Math.max(100, Math.max(pkKva, offKva));
     dem = Math.min(dMax, 400) * 48.3 + Math.max(0, dMax - 400) * 47.3;
     const tier1 = 200 * dMax;
@@ -670,7 +751,7 @@ let committedRoot = null;
 let committedNodes = null;
 
 function syncChainFromLedger(r) {
-  const factorTag = r.tariff === "HKE_MD_LV" ? "HKE_2025_0.59kgCO2e_kWh" : "CLP_HK_2025_0.34kgCO2e_kWh";
+  const factorTag = (r.tariff === "HKE_MD_LV" || r.tariff === "HKE_MD") ? "HKE_2025_0.59kgCO2e_kWh" : "CLP_HK_2025_0.34kgCO2e_kWh";
   cleanChainData = {
     raw: `tariff=${r.tariff}|pk_kva=${r.pkKva.toFixed(2)}|off_kva=${r.offKva.toFixed(2)}|tot_kwh=${r.totKwh.toFixed(4)}`,
     checksum: `rows=1440|sum_kwh=${r.totKwh.toFixed(4)}|identity_ok=true`,
