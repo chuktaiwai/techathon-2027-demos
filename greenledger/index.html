@@ -259,7 +259,7 @@
       <div class="sec-body">
         <div class="kpi-row" style="grid-template-columns:1fr 1fr;">
           <div class="kpi"><div class="k">Measured On-Peak Demand</div><div class="v">2,587.18 kVA</div></div>
-          <div class="kpi"><div class="k">LPT 3,000 kVA Shortfall Penalty</div><div class="v fail">HK$54,203.87/mo</div></div>
+          <div class="kpi"><div class="k">LPT 3,000 kVA Shortfall Penalty</div><div class="v fail">HK$54,203.27/mo</div></div>
           <div class="kpi"><div class="k">Bill on CLP LPT (Current)</div><div class="v fail">HK$1,558,624.47/mo</div></div>
           <div class="kpi"><div class="k">Bill on CLP Bulk (Recommended)</div><div class="v pass">HK$1,538,209.27/mo</div></div>
         </div>
@@ -323,9 +323,10 @@ function runSim(mode) {
     for (let i = 26; i <= 31; i++) { kw[i] -= 35; uNet[i] = -35; }
   } else if (mode === "greenledger") {
     // Stagger 3 chillers across slots 17, 18, 19 (+61.7 kW each) + gentle pre-cool 08:00-08:30 + peak shave 12:30-16:30
+    // Keep 08:30 off-peak kVA strictly <= on-peak kVA so off-peak excess penalty is HK$0.00/mo!
     kw[18] -= 185.0;
-    kw[17] += 61.7 + 75.0; uNet[17] = 75.0 * eta;
-    kw[16] += 85.0;        uNet[16] = 85.0 * eta;
+    kw[16] += 95.0;        uNet[16] = 95.0 * eta;
+    kw[17] += 61.7 + 25.0; uNet[17] = 25.0 * eta;
     kw[18] += 61.7;
     kw[19] += 61.7;
     for (let i = 24; i <= 33; i++) {
@@ -383,7 +384,7 @@ function setSimMode(m) {
   penEl.className = "v " + (curR.offPen > 1 ? "fail" : "pass");
 
   const cutEl = document.getElementById("s-cut");
-  cutEl.textContent = (m === "baseline" ? "0.00%" : (m === "greenledger" ? "20.72%" : cutPct.toFixed(2) + "% (Offset by Penalty)"));
+  cutEl.textContent = (m === "baseline" ? "0.00%" : (m === "greenledger" ? cutPct.toFixed(2) + "%" : cutPct.toFixed(2) + "% (Offset by Penalty)"));
   cutEl.className = "v " + (m === "greenledger" ? "pass" : (m === "gpt" ? "fail" : ""));
 
   document.getElementById("s-temp").textContent = `${curR.minOccT.toFixed(2)} to ${curR.maxOccT.toFixed(2)} C`;
@@ -438,7 +439,7 @@ function setSimMode(m) {
   } else if (m === "greenledger") {
     co.innerHTML = `<div class="callout callout-green"><strong>GreenLedger MILP Optimal Schedule:</strong> Staggers the 3 chillers across 08:30, 09:00, and 09:30 with gentle thermal pre-cooling. Delivers <strong>9.59% to 20.80%</strong> verified peak demand reduction across CLP Bulk, CLP LPT, and HKE MD archetypes with <strong>0.00 C-h</strong> indoor comfort violation (22.0 to 25.0 C).</div>`;
   } else {
-    co.innerHTML = `<div class="callout" style="background:var(--surface);border:1px solid var(--border);"><strong>Unoptimized Baseline:</strong> All 3 chillers start simultaneously at 09:00 on-peak (725.16 kVA), setting the monthly demand charge ratchet for the entire 30-day billing cycle.</div>`;
+    co.innerHTML = `<div class="callout" style="background:var(--surface);border:1px solid var(--border);"><strong>Unoptimized Baseline:</strong> All 3 chillers start simultaneously at 09:00 on-peak (${baseR.pkMax.toFixed(2)} kVA), setting the monthly demand charge ratchet for the entire 30-day billing cycle.</div>`;
   }
 }
 
@@ -485,7 +486,7 @@ function calcTariff() {
     hlfr = (h1 * 5.2 + h2 * 10.5) / 100;
     fuel = (totKwh * fuelC) / 100;
     co2 = (totKwh * 0.34) / 1000;
-    if (shortKva > 0) alertHtml = `<div class="callout callout-red">CLP LPT 3,000 kVA Shortfall Trap Detected: ${shortKva.toFixed(2)} kVA shortfall costs HK$${shortPen.toLocaleString("en-HK", { minimumFractionDigits: 2 })}/mo in deadweight penalty! Evaluate switching to CLP Bulk.</div>`;
+    if (shortKva > 0) alertHtml = `<div class="callout callout-red">CLP LPT 3,000 kVA Shortfall Trap Detected: ${shortKva.toFixed(2)} kVA shortfall costs HK$${shortPen.toLocaleString("en-HK", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}/mo in deadweight penalty! Evaluate switching to CLP Bulk.</div>`;
   } else {
     const dMax = Math.max(100, Math.max(pkKva, offKva));
     dem = Math.min(dMax, 400) * 48.3 + Math.max(0, dMax - 400) * 47.3;
