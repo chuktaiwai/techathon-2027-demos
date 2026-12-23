@@ -333,9 +333,9 @@
           </div>
         </div>
         <ul class="bullet-list">
-          <li data-i18n="p1_l1">Real ASCII .dxf parser (LINE, LWPOLYLINE, ARC, INSERT/BLOCK) with messy layer normalizer.</li>
+          <li data-i18n="p1_l1">Real ASCII .dxf parser (LINE, LWPOLYLINE, POLYLINE, ARC, CIRCLE, recursive INSERT/BLOCK up to depth 8) with messy layer normalizer.</li>
           <li data-i18n="p1_l2">Walkable dead-end &amp; exit travel paths avoiding solid walls (B11.2 &lt;= 18m, B11.3 &lt;= 36m).</li>
-          <li data-i18n="p1_l3">90-deg door-swing pinch (&gt;= 1,050mm), 1,500x1,500mm wheelchair turning bay, and Cap. 658 SDU net area minus columns (&gt;= 8.00 m2).</li>
+          <li data-i18n="p1_l3">All-quadrant 90-deg door-swing pinch (&gt;= 1,050mm), all-direction 1,500x1,500mm wheelchair turning bay, and exact Sutherland-Hodgman Cap. 658 SDU net area minus columns (&gt;= 8.00 m2).</li>
           <li data-i18n="p1_l4">Includes side-by-side comparison showing where GPT-6.3-Astra missed the 7.87 m2 column cutout trap.</li>
         </ul>
       </div>
@@ -366,7 +366,7 @@
           <li data-i18n="p2_l1">Enforces rolling 4-week casual hour cap (&lt;= 67h) with 3-week carry-in to prevent accidental 468 continuous contract triggers.</li>
           <li data-i18n="p2_l2">Enforces Cap. 57 rest day per rolling 7 days, zero PM-to-AM clopening, senior key-holders, and leave blackouts.</li>
           <li data-i18n="p2_l3">Includes HK_FB_07 (14-staff Dim Sum House) highlighting the [12, 16, 24, 16] = 68h trap missed by GPT-6.3-Astra.</li>
-          <li data-i18n="p2_l4">Instant CSV upload/edit, infeasibility explainer, and WhatsApp compliance certificate export.</li>
+          <li data-i18n="p2_l4">Full RFC-4180 CSV upload/audit/optimize, dynamic pigeonhole infeasibility explainer, and WhatsApp compliance certificate export (Fast Local Heuristic + Exact 8-Rule Deterministic Verifier).</li>
         </ul>
       </div>
       <a class="btn" href="./rosterproof/" data-i18n="p2_cta">Launch RosterProof HK Demo</a>
@@ -394,8 +394,8 @@
         </div>
         <ul class="bullet-list">
           <li data-i18n="p3_l1">Exact 2026 CLP Bulk (HK$74.9/$71.9 kVA, Dec FCA 48.5c, HLFR), CLP LPT (3,000 kVA shortfall), and HKE MD (55.1c Nov FCC).</li>
-          <li data-i18n="p3_l2">48-interval peak-shaving &amp; 1R1C thermal comfort simulator: exposes GPT-6.3-Astra's 08:30 3-chiller spike (774.23 kVA, HK$5,885.18/mo penalty).</li>
-          <li data-i18n="p3_l3">PF 0.84 to 0.95 capacitor payback (193.25 kVAr, 14.34 mo) and LPT to Bulk switch detector (HK$244,982.40/yr saved).</li>
+          <li data-i18n="p3_l2">48-interval peak-shaving &amp; continuous 24h 1R1C thermal comfort simulator with local CSV upload: exposes GPT-6.3-Astra's 08:30 off-peak ratchet penalty vs. zero-penalty staggered pre-cooling.</li>
+          <li data-i18n="p3_l3">PF 0.84 to 0.95 capacitor payback (193.25 kVAr, 14.34 mo) and live CLP LPT to CLP Bulk shortfall tariff-switch detector.</li>
           <li data-i18n="p3_l4">Live WebCrypto SHA-256 hash-chained HKEX Part D / EMSD EAC 2024 certificate with 1-digit tamper test.</li>
         </ul>
       </div>
@@ -464,9 +464,9 @@ const I18N = {
     p1_b1: "PRIMARY ENTRY",
     p1_tag: "Deterministic AutoCAD DXF compliance pre-checker for HK Buildings Department (FS Code 2011, BFA 2008, Cap. 658 SDU).",
     p1_m1k: "Core Geometry", p1_m2k: "DXF Catch Rate",
-    p1_l1: "Real ASCII .dxf parser (LINE, LWPOLYLINE, ARC, INSERT/BLOCK) with messy layer normalizer.",
+    p1_l1: "Real ASCII .dxf parser (LINE, LWPOLYLINE, POLYLINE, ARC, CIRCLE, recursive INSERT/BLOCK up to depth 8) with messy layer normalizer.",
     p1_l2: "Walkable dead-end & exit travel paths avoiding solid walls (B11.2 <= 18m, B11.3 <= 36m).",
-    p1_l3: "90-deg door-swing pinch (>= 1,050mm), 1,500x1,500mm wheelchair turning bay, and Cap. 658 SDU net area minus columns (>= 8.00 m2).",
+    p1_l3: "All-quadrant 90-deg door-swing pinch (>= 1,050mm), all-direction 1,500x1,500mm wheelchair turning bay, and exact Sutherland-Hodgman Cap. 658 SDU net area minus columns (>= 8.00 m2).",
     p1_l4: "Includes side-by-side comparison showing where GPT-6.3-Astra missed the 7.87 m2 column cutout trap.",
     p1_cta: "Launch PlanProof CAD Demo",
     p2_tag: "28-day shift optimizer and statutory verifier for HK SMEs enforcing Employment Ordinance Cap. 57 and the 2025 417/468 rule.",
@@ -474,13 +474,13 @@ const I18N = {
     p2_l1: "Enforces rolling 4-week casual hour cap (<= 67h) with 3-week carry-in to prevent accidental 468 continuous contract triggers.",
     p2_l2: "Enforces Cap. 57 rest day per rolling 7 days, zero PM-to-AM clopening, senior key-holders, and leave blackouts.",
     p2_l3: "Includes HK_FB_07 (14-staff Dim Sum House) highlighting the [12, 16, 24, 16] = 68h trap missed by GPT-6.3-Astra.",
-    p2_l4: "Instant CSV upload/edit, infeasibility explainer, and WhatsApp compliance certificate export.",
+    p2_l4: "Full RFC-4180 CSV upload/audit/optimize, dynamic pigeonhole infeasibility explainer, and WhatsApp compliance certificate export (Fast Local Heuristic + Exact 8-Rule Deterministic Verifier).",
     p2_cta: "Launch RosterProof HK Demo",
     p3_tag: "2026 CLP Bulk/LPT and HK Electric MD tariff optimizer, 1R1C thermal peak-shaver, and SHA-256 HKEX Part D carbon auditor.",
     p3_m1k: "Demand Cut", p3_m2k: "Comfort Violation",
     p3_l1: "Exact 2026 CLP Bulk (HK$74.9/$71.9 kVA, Dec FCA 48.5c, HLFR), CLP LPT (3,000 kVA shortfall), and HKE MD (55.1c Nov FCC).",
-    p3_l2: "48-interval peak-shaving & 1R1C thermal comfort simulator: exposes GPT-6.3-Astra's 08:30 3-chiller spike (774.23 kVA, HK$5,885.18/mo penalty).",
-    p3_l3: "PF 0.84 to 0.95 capacitor payback (193.25 kVAr, 14.34 mo) and LPT to Bulk switch detector (HK$244,982.40/yr saved).",
+    p3_l2: "48-interval peak-shaving & continuous 24h 1R1C thermal comfort simulator with local CSV upload: exposes GPT-6.3-Astra's 08:30 off-peak ratchet penalty vs. zero-penalty staggered pre-cooling.",
+    p3_l3: "PF 0.84 to 0.95 capacitor payback (193.25 kVAr, 14.34 mo) and live CLP LPT to CLP Bulk shortfall tariff-switch detector.",
     p3_l4: "Live WebCrypto SHA-256 hash-chained HKEX Part D / EMSD EAC 2024 certificate with 1-digit tamper test.",
     p3_cta: "Launch GreenLedger HK v2 Demo",
     gloss_title: "Plain-English Jargon Guide (1 Sentence Each)",
