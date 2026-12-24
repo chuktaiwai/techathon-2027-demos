@@ -749,6 +749,7 @@ async function sha256Hex(str) {
 let cleanChainData = null;
 let committedRoot = null;
 let committedNodes = null;
+let chainRenderSeq = 0;
 
 function syncChainFromLedger(r) {
   const factorTag = (r.tariff === "HKE_MD_LV" || r.tariff === "HKE_MD") ? "HKE_2025_0.59kgCO2e_kWh" : "CLP_HK_2025_0.34kgCO2e_kWh";
@@ -759,10 +760,8 @@ function syncChainFromLedger(r) {
     solver: `engine=GreenLedger_v2|bill_hkd=${r.total.toFixed(2)}|dem_hkd=${r.dem.toFixed(2)}|hlfr_hkd=${r.hlfr.toFixed(2)}`,
     export: `hkex_table=AppendixC2_PartD|eac_form=EAC2024_Add1|scope2_kg_co2e=${r.co2Kg.toFixed(2)}`
   };
-  committedRoot = null;
-  committedNodes = null;
   if (typeof crypto !== "undefined" && crypto.subtle) {
-    renderChain(cleanChainData, "");
+    renderChain(cleanChainData, "", true);
   }
 }
 
@@ -781,11 +780,13 @@ async function buildChain(data) {
   ];
 }
 
-async function renderChain(data, tamperedNote) {
+async function renderChain(data, tamperedNote, commitNewRoot = false) {
+  const seq = ++chainRenderSeq;
   const t0 = performance.now();
   const nodes = await buildChain(data);
+  if (seq !== chainRenderSeq) return;
   const elapsed = performance.now() - t0;
-  if (!committedRoot) {
+  if (commitNewRoot || !committedRoot) {
     committedRoot = nodes[4].hash;
     committedNodes = nodes.map(n => n.hash);
   }
