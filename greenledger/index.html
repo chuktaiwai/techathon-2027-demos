@@ -754,7 +754,7 @@ function syncChainFromLedger(r) {
   const factorTag = (r.tariff === "HKE_MD_LV" || r.tariff === "HKE_MD") ? "HKE_2025_0.59kgCO2e_kWh" : "CLP_HK_2025_0.34kgCO2e_kWh";
   cleanChainData = {
     raw: `tariff=${r.tariff}|pk_kva=${r.pkKva.toFixed(2)}|off_kva=${r.offKva.toFixed(2)}|tot_kwh=${r.totKwh.toFixed(4)}`,
-    checksum: `rows=1440|sum_kwh=${r.totKwh.toFixed(4)}|identity_ok=true`,
+    checksum: `mode=manual_ledger_input|sum_kwh=${r.totKwh.toFixed(4)}|input_valid=${r.totKwh > 0}`,
     factors: `${factorTag}|${r.tariff}_2026_fuel_${r.fuelC.toFixed(1)}c`,
     solver: `engine=GreenLedger_v2|bill_hkd=${r.total.toFixed(2)}|dem_hkd=${r.dem.toFixed(2)}|hlfr_hkd=${r.hlfr.toFixed(2)}`,
     export: `hkex_table=AppendixC2_PartD|eac_form=EAC2024_Add1|scope2_kg_co2e=${r.co2Kg.toFixed(2)}`
@@ -774,7 +774,7 @@ async function buildChain(data) {
   const n4 = await sha256Hex(`prev:${n3}|${data.export}`);
   return [
     { key: "raw", label: "Link 1: Raw Smart Meter & Billing Input Bytes", payload: data.raw, hash: n0 },
-    { key: "checksum", label: "Link 2: Parser Checksum & kWh Identity", payload: data.checksum, hash: n1 },
+    { key: "checksum", label: "Link 2: Manual Input Checksum & kWh Identity", payload: data.checksum, hash: n1 },
     { key: "factors", label: "Link 3: Locked 2025 Scope 2 & 2026 Tariff Table", payload: data.factors, hash: n2 },
     { key: "solver", label: "Link 4: Deterministic Tariff & Peak Engine Certificate", payload: data.solver, hash: n3 },
     { key: "export", label: "Link 5: HKEX Appendix C2 Part D / EMSD EAC 2024 Export Root", payload: data.export, hash: n4 }
