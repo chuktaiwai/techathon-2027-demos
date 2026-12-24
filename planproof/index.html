@@ -943,7 +943,7 @@ const PRESETS = {
     gptNote: {
       gptVerdict: "PASS (0 violations)",
       gptDetail: "Both GPT-6.3-Astra and PlanProof pass C01, though GPT-6.3-Astra approximates travel distance without computing exact visibility-graph paths.",
-      ppDetail: "All 5 HK statutory rules verified to 0.1 mm exactness in < 5 ms."
+      ppDetail: "All 5 HK statutory rules deterministically verified locally (exact visibility graph + Sutherland-Hodgman polygon clipping; see live latency badge above)."
     },
     cfg: {
       W: 24000, H: 14000,
@@ -962,8 +962,8 @@ const PRESETS = {
     occ: "office",
     gptNote: {
       gptVerdict: "FALSE PASS (Missed B11.2 Violation)",
-      gptDetail: "GPT-6.3-Astra computed straight-line Euclidean distance between START_ORIGIN and CHOICE_NODE (15.7m <= 18.0m) straight through the solid interior wall, falsely declaring PASS.",
-      ppDetail: "PlanProof Liang-Barsky + Dijkstra routes strictly around the solid wall corner, catching 21.40m (> 18.0m limit, +3,400mm excess) with exact path vertices."
+      gptDetail: "GPT-6.3-Astra computed straight-line Euclidean distance between START_ORIGIN and CHOICE_NODE (17.07m <= 18.0m) straight through the solid interior wall, falsely declaring PASS.",
+      ppDetail: "PlanProof Liang-Barsky + Dijkstra routes strictly around the solid wall corner, catching 21.40m (> 18.0m limit, +3,403mm excess) with exact path vertices."
     },
     cfg: {
       W: 28000, H: 16000,
