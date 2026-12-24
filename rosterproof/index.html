@@ -223,7 +223,7 @@
   <div class="controls-bar">
     <span style="font-size:12px;font-weight:800;color:var(--muted);text-transform:uppercase;">Mode Toggle:</span>
     <button class="btn btn-green active" id="mode-rp" onclick="setMode('rosterproof')">RosterProof (Browser Heuristic - Feasible, 0 Violations)</button>
-    <button class="btn btn-danger" id="mode-gpt" onclick="setMode('gpt')">GPT-6.3-Astra Baseline (Violations in Red)</button>
+    <button class="btn btn-danger" id="mode-gpt" onclick="setMode('gpt')">Simulated LLM Failure Pattern (Violations in Red)</button>
     <span style="font-size:12px;color:var(--muted);margin-left:8px;">Tip: Click any cell in the 28-day grid below to manually edit shifts and watch all 8 statutory checks re-verify live.</span>
   </div>
 
@@ -764,6 +764,7 @@ function loadPreset(key) {
 }
 
 function setMode(mode) {
+  if (mode === "gpt" && currentInfeas.length > 0) return;
   currentMode = mode;
   document.getElementById("mode-rp").classList.toggle("active", mode === "rosterproof");
   document.getElementById("mode-gpt").classList.toggle("active", mode === "gpt");
@@ -809,8 +810,17 @@ function toggleCell(i, d) {
 function renderAll() {
   const audit = verifyRoster(currentInst, currentGrid);
   document.getElementById("perf-badge").textContent = `Solved + Verified in ${lastSolveMs.toFixed(1)} ms locally`;
-  const tag = currentMode === "gpt" ? " [GPT-6.3-Astra Output]" : (currentMode === "uploaded" ? " [Uploaded CSV Direct Audit]" : " [Browser Heuristic - Feasible]");
+  const tag = currentMode === "gpt" ? " [Simulated LLM Failure Pattern]" : (currentMode === "uploaded" ? " [Uploaded CSV Direct Audit]" : " [Browser Heuristic - Feasible]");
   document.getElementById("grid-title").textContent = currentInst.title + tag;
+
+  const gptBtn = document.getElementById("mode-gpt");
+  if (gptBtn) {
+    const dis = currentInfeas.length > 0;
+    gptBtn.disabled = dis;
+    gptBtn.style.opacity = dis ? "0.45" : "1";
+    gptBtn.style.cursor = dis ? "not-allowed" : "pointer";
+    if (dis) gptBtn.classList.remove("active");
+  }
 
   const infeasBox = document.getElementById("infeas-box");
   if (currentInfeas.length) {
