@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>GreenLedger HK v2 | 2026 CLP/HKE Tariff Optimizer &amp; SHA-256 ESG Auditor</title>
+<title>GreenLedger HK | 2026 CLP/HKE Tariff Optimizer &amp; SHA-256 ESG Auditor</title>
 <style>
   :root {
     --bg: #ffffff;
@@ -161,7 +161,7 @@
 <div class="wrap">
   <div class="header-row">
     <div>
-      <h1>GreenLedger HK v2: 2026 Tariff Optimizer &amp; SHA-256 Carbon Auditor</h1>
+      <h1>GreenLedger HK: 2026 Tariff Optimizer &amp; SHA-256 Carbon Auditor</h1>
       <div class="sub">Exact 2026 CLP Bulk / CLP LPT / HK Electric MD billing engine, 48-interval continuous 1R1C thermal peak-shaving simulator with local CSV upload, PF capacitor payback, live LPT vs Bulk switch detector, and live HKEX Part D / EMSD EAC 2024 hash chain.</div>
     </div>
     <div style="font-size:12px;font-weight:700;color:var(--green);background:var(--green-soft);padding:6px 12px;border-radius:8px;">
@@ -757,7 +757,7 @@ function syncChainFromLedger(r) {
     raw: `tariff=${r.tariff}|pk_kva=${r.pkKva.toFixed(2)}|off_kva=${r.offKva.toFixed(2)}|tot_kwh=${r.totKwh.toFixed(4)}`,
     checksum: `mode=manual_ledger_input|sum_kwh=${r.totKwh.toFixed(4)}|input_valid=${r.totKwh > 0}`,
     factors: `${factorTag}|${r.tariff}_2026_fuel_${r.fuelC.toFixed(1)}c`,
-    solver: `engine=GreenLedger_v2|bill_hkd=${r.total.toFixed(2)}|dem_hkd=${r.dem.toFixed(2)}|hlfr_hkd=${r.hlfr.toFixed(2)}`,
+    solver: `engine=GreenLedger_HK|bill_hkd=${r.total.toFixed(2)}|dem_hkd=${r.dem.toFixed(2)}|hlfr_hkd=${r.hlfr.toFixed(2)}`,
     export: `hkex_table=AppendixC2_PartD|eac_form=EAC2024_Add1|scope2_kg_co2e=${r.co2Kg.toFixed(2)}`
   };
   if (typeof crypto !== "undefined" && crypto.subtle) {
