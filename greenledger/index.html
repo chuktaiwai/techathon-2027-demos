@@ -668,9 +668,9 @@ function calcTariff() {
 
   // Sync active cloud preset when tariff dropdown changes
   const archMap = {
-    CLP_Bulk: ["office_clp_bulk", "Office Building — CLP Bulk Plan"],
-    CLP_LPT: ["lpt_shortfall", "Shopping Mall — CLP Large-User Plan"],
-    HKE_MD_LV: ["office_hke_md", "Commercial Tower — HK Electric Max Demand Plan"]
+    CLP_Bulk: ["office_clp_bulk", "Office Building - CLP Bulk Plan"],
+    CLP_LPT: ["lpt_shortfall", "Shopping Mall - CLP Large-User Plan"],
+    HKE_MD_LV: ["office_hke_md", "Commercial Tower - HK Electric Max Demand Plan"]
   };
   if (archMap[t] && !window.__GL_PRESET_LOCK__) {
     window.__CURRENT_PRESET__ = archMap[t][0];
@@ -686,7 +686,7 @@ function calcTariff() {
 
 function loadTariffPreset(k) {
   window.__GL_PRESET_LOCK__ = true;
-  let arch = "office_clp_bulk", label = "Office Building — CLP Bulk Plan";
+  let arch = "office_clp_bulk", label = "Office Building - CLP Bulk Plan";
   if (k === "bulk_hlfr") {
     document.getElementById("t-tariff").value = "CLP_Bulk";
     document.getElementById("t-pk-kva").value = 550;
@@ -695,7 +695,7 @@ function loadTariffPreset(k) {
     document.getElementById("t-off-kwh").value = 145000;
     document.getElementById("t-fuel").value = 48.5;
     arch = "office_clp_bulk_hlfr";
-    label = "Office Building — Standard Bulk Plan + Steady-Use Rebate";
+    label = "Office Building - Standard Bulk Plan + Steady-Use Rebate";
   } else if (k === "lpt_shortfall") {
     document.getElementById("t-tariff").value = "CLP_LPT";
     document.getElementById("t-pk-kva").value = 2587.18;
@@ -704,7 +704,7 @@ function loadTariffPreset(k) {
     document.getElementById("t-off-kwh").value = 380000;
     document.getElementById("t-fuel").value = 48.5;
     arch = "lpt_shortfall";
-    label = "Shopping Mall — Large-User Plan Shortfall Trap";
+    label = "Shopping Mall - Large-User Plan Shortfall Trap";
   } else {
     document.getElementById("t-tariff").value = "HKE_MD_LV";
     document.getElementById("t-pk-kva").value = 480;
@@ -713,7 +713,7 @@ function loadTariffPreset(k) {
     document.getElementById("t-off-kwh").value = 72000;
     document.getElementById("t-fuel").value = 55.1;
     arch = "office_hke_md";
-    label = "Commercial Tower — HK Electric Max Demand Plan";
+    label = "Commercial Tower - HK Electric Max Demand Plan";
   }
   window.__CURRENT_PRESET__ = arch;
   window.__CURRENT_SCENARIO_LABEL__ = label;

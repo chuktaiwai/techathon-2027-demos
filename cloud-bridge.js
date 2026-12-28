@@ -32,7 +32,7 @@
       accept: ".csv",
       fileLabel: "Upload Load .csv to Live Cloud Saver",
       defaultPreset: "office_clp_bulk",
-      defaultLabel: "Office Building — CLP Bulk Plan",
+      defaultLabel: "Office Building - CLP Bulk Plan",
     },
     hub: {
       name: "HK Techathon+ 2027 Cloud Suite",

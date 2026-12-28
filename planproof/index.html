@@ -1393,8 +1393,24 @@ function renderSvg(res) {
   for (const [label, pt] of Object.entries(res.markers)) {
     const dispLabel = friendlyMarkerNames[label] || label;
     if (label === "DEAD_END_0" && res.markers.START_ORIGIN) continue;
-    svg += `<circle cx="${pt[0].toFixed(1)}" cy="${mapY(pt[1]).toFixed(1)}" r="${(sw * 2.5).toFixed(1)}" fill="#ffffff" stroke="#0f172a" stroke-width="${(sw * 0.7).toFixed(1)}"/>`;
-    svg += `<text x="${pt[0].toFixed(1)}" y="${(mapY(pt[1]) - sw * 3.5).toFixed(1)}" fill="#e2e8f0" font-size="${(sw * 5).toFixed(1)}" font-weight="700" text-anchor="middle">${dispLabel}</text>`;
+    const cx = pt[0];
+    const cy = mapY(pt[1]);
+    svg += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${(sw * 2.5).toFixed(1)}" fill="#ffffff" stroke="#0f172a" stroke-width="${(sw * 0.7).toFixed(1)}"/>`;
+    let tx = cx;
+    let ty = cy - sw * 4.5;
+    let anchor = "middle";
+    if (label === "START_ORIGIN" || label === "DEAD_END_0") {
+      tx = cx + sw * 4.2;
+      ty = cy - sw * 4.8;
+      anchor = "start";
+    } else if (label === "CHOICE_NODE") {
+      ty = cy + sw * 8.2;
+    } else if (label === "EXIT_MAIN_1") {
+      tx = cx - sw * 3.5;
+      ty = cy - sw * 4.8;
+      anchor = "end";
+    }
+    svg += `<text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" fill="#f8fafc" stroke="#0b1220" stroke-width="${(sw * 1.4).toFixed(1)}" paint-order="stroke" font-size="${(sw * 4.8).toFixed(1)}" font-weight="700" text-anchor="${anchor}">${dispLabel}</text>`;
   }
   for (const r of res.rules) {
     if (r.status === "fail" && r.pin && Number.isFinite(r.pin[0]) && Number.isFinite(r.pin[1])) {
