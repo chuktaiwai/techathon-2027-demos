@@ -486,16 +486,20 @@
     try {
       let data;
       if (PRODUCT === "planproof") {
+        const activeOcc = document.getElementById("occ-select")?.value || "";
         if (fileObj) {
           const fd = new FormData();
           fd.append("file", fileObj);
+          if (activeOcc) fd.append("occ_mode", activeOcc);
           data = await apiFetch("/planproof/analyze", { method: "POST", body: fd });
         } else {
           const sendPreset = ["C01", "V02", "V05", "V10", "compliant", "fail_corridor_sdu"].includes(activePreset) ? activePreset : "V10";
+          const reqBody = { preset: sendPreset };
+          if (activeOcc) reqBody.occ_mode = activeOcc;
           data = await apiFetch("/planproof/analyze", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ preset: sendPreset }),
+            body: JSON.stringify(reqBody),
           });
         }
         const m = data.measurements || {};

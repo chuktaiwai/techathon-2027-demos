@@ -284,7 +284,7 @@
   <div class="header-row">
     <div>
       <h1>PlanProof: Hong Kong 2D Floor-Plan Checker</h1>
-      <div class="sub">Checks walkable fire-exit paths around solid walls, open door-swing clearance (FS Code 2011 Table B2 &gt;= 1,050 mm; Cap. 658 shared corridor CoP &sect;4.4.1(b)-(c) caveat), wheelchair turning space, and Cap. 658 Basic Housing Units internal floor area (CoP &sect;4.2(b): includes internal columns, partition walls, balconies, and verandahs; excludes bay windows &amp; UBW; 12-month grace-period registration ending 28 Feb 2027 requires 4 Jul - 3 Oct 2025 qualifying tenancy + owner consent).</div>
+      <div class="sub">Checks walkable fire-exit paths around solid walls, open door-swing clearance (FS Code 2011 Table B2 &gt;= 1,050 mm; Cap. 658 shared corridor CoP &sect;4.4.1(b)-(c) caveat), wheelchair turning space, and Cap. 658 Basic Housing Units internal floor area (CoP &sect;4.2(b): includes internal columns, partition walls, balconies, and verandahs; excludes bay windows &amp; UBW; 4 Jul - 3 Oct 2025 qualifying tenancy + owner consent for pre-existing SDUs grace-period registration, 12-month window ending 28 Feb 2027).</div>
       <div class="price-pill">HK$299/mo (Solo AP / Designer) | HK$899/mo (SME Studio, up to 5 seats)</div>
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;">
@@ -300,8 +300,8 @@
     <button class="btn" id="pre-V05" onclick="loadPreset('V05')">Door-Swing Pinch (820 mm &lt; 1,050 mm)</button>
     <button class="btn" id="pre-V10" onclick="loadPreset('V10')">Subdivided Flat Bay-Window &amp; UBW Trap (7.87 m2 &lt; 8.00 m2 Limit)</button>
     <select id="occ-select" class="ctrl-select" onchange="rerunCurrent()">
-      <option value="office">Building Type: Office / Shop (Dead-End &lt;= 18 m)</option>
-      <option value="residential">Building Type: Residential / Flat (Dead-End &lt;= 15 m)</option>
+      <option value="office">Building Type: Office / Shop (Dead-End &lt;= 18 m | Total &lt;= 36 m)</option>
+      <option value="residential">Building Type: Residential / Flat (Dead-End &lt;= 15 m | Total &lt;= 24 m)</option>
     </select>
     <button class="btn btn-warn" id="btn-compare" onclick="toggleCompare()">Compare vs. General AI Mistake</button>
   </div>
@@ -384,7 +384,7 @@ function safeFloat(val) {
   return Number.isFinite(n) ? n : null;
 }
 
-const LAYER_ROLE_OPTIONS = ["WALL", "EXCLUDED_AREA", "COLUMN", "INCLUDED_BALCONY", "DOOR", "DOOR_SWING", "CORRIDOR", "SDU", "EGRESS", "ANNO", "AMBIGUOUS"];
+const LAYER_ROLE_OPTIONS = ["WALL", "EXCLUDED_AREA", "COLUMN", "INCLUDED_BALCONY", "ADJACENT_BALCONY_MANUAL_CHECK", "DOOR", "DOOR_SWING", "CORRIDOR", "SDU", "EGRESS", "ANNO", "AMBIGUOUS"];
 let layerOverrides = {};
 
 function classifyLayer(layerName) {
@@ -1166,8 +1166,8 @@ let showCompare = false;
 function runAudit(dxfText, occMode, title) {
   const t0 = performance.now();
   const doc = parseDxfAscii(dxfText);
-  const wallPolys = [], wallLines = [], otherLines = [], otherPolys = [], circles = [], colPolys = [], exclPolys = [], corrPolys = [], sduPolys = [], doorLines = [], swingArcs = [];
-  const sduOpenSegs = [], exclOpenSegs = [], colOpenSegs = [], wallOpenSegs = [];
+  const wallPolys = [], wallLines = [], otherLines = [], otherPolys = [], circles = [], colPolys = [], balcPolys = [], exclPolys = [], corrPolys = [], sduPolys = [], doorLines = [], swingArcs = [];
+  const sduOpenSegs = [], exclOpenSegs = [], colOpenSegs = [], balcOpenSegs = [], wallOpenSegs = [];
   const warnings = [], snappedGaps = [];
   const markers = {}, layerMap = {};
   const allPts = [];
@@ -1189,6 +1189,7 @@ function runAudit(dxfText, occMode, title) {
       if (polyPts.length >= 3 && isGeomClosed) {
         if (role === "WALL") wallPolys.push({ handle: e.handle || "W", pts: polyPts });
         else if (role === "COLUMN") colPolys.push({ handle: e.handle || "C", pts: polyPts, layer: ly });
+        else if (role === "INCLUDED_BALCONY") balcPolys.push({ handle: e.handle || "BALC", pts: polyPts, layer: ly });
         else if (role === "EXCLUDED_AREA") exclPolys.push({ handle: e.handle || "EX", pts: polyPts, layer: ly });
         else if (role === "CORRIDOR") corrPolys.push({ handle: e.handle || "CR", pts: polyPts });
         else if (role === "SDU") sduPolys.push({ handle: e.handle || "SDU", pts: polyPts, layer: ly });
@@ -1203,6 +1204,7 @@ function runAudit(dxfText, occMode, title) {
           else if (role === "SDU") sduOpenSegs.push(seg);
           else if (role === "EXCLUDED_AREA") exclOpenSegs.push(seg);
           else if (role === "COLUMN") colOpenSegs.push(seg);
+          else if (role === "INCLUDED_BALCONY") balcOpenSegs.push(seg);
           else otherLines.push(seg);
         }
       }
@@ -1214,6 +1216,7 @@ function runAudit(dxfText, occMode, title) {
       else if (role === "SDU") sduOpenSegs.push(seg);
       else if (role === "EXCLUDED_AREA") exclOpenSegs.push(seg);
       else if (role === "COLUMN") colOpenSegs.push(seg);
+      else if (role === "INCLUDED_BALCONY") balcOpenSegs.push(seg);
       else otherLines.push(e);
     } else if (e.type === "ARC") {
       allPts.push([e.cx - e.radius, e.cy - e.radius], [e.cx + e.radius, e.cy + e.radius]);
@@ -1243,6 +1246,11 @@ function runAudit(dxfText, occMode, title) {
     const st = stitchSegmentsAndCheckGaps(colOpenSegs, SNAP_TOL_MM, 50.0);
     snappedGaps.push(...st.snappedGaps);
     for (const p of st.closedPolys) colPolys.push(p);
+  }
+  if (balcOpenSegs.length) {
+    const st = stitchSegmentsAndCheckGaps(balcOpenSegs, SNAP_TOL_MM, 50.0);
+    snappedGaps.push(...st.snappedGaps);
+    for (const p of st.closedPolys) balcPolys.push(p);
   }
   if (wallOpenSegs.length) {
     const st = stitchSegmentsAndCheckGaps(wallOpenSegs, SNAP_TOL_MM, 50.0);
@@ -1274,6 +1282,7 @@ function runAudit(dxfText, occMode, title) {
 
   const interiorWalls = wallPolys.slice(1).map(w => ({ handle: w.handle, box: polyBBox(w.pts), pts: w.pts }));
   const colBoxes = colPolys.map(c => ({ handle: c.handle, box: polyBBox(c.pts), pts: c.pts, layer: c.layer || "COLUMN" }));
+  const balcBoxes = balcPolys.map(b => ({ handle: b.handle, box: polyBBox(b.pts), pts: b.pts, layer: b.layer || "INCLUDED_BALCONY", areaM2: shoelaceArea(b.pts) / 1e6 }));
   const exclBoxes = exclPolys.map(ex => ({ handle: ex.handle, box: polyBBox(ex.pts), pts: ex.pts, layer: ex.layer || "EXCLUDED_AREA" }));
   const corrBoxes = corrPolys.map(c => polyBBox(c.pts));
   const obstacles = interiorWalls.map(w => w.box).concat(colBoxes.map(c => c.box)).concat(lineObsBoxes);
@@ -1286,6 +1295,10 @@ function runAudit(dxfText, occMode, title) {
   if (!exitPts.length) exitPts.push([outerBBox[2] - 500, choicePt[1]]);
 
   const deadLimit = occMode === "residential" ? 15000 : 18000;
+  const totalLimit = occMode === "residential" ? 24000 : 36000;
+  const totalClauseShort = occMode === "residential"
+    ? "FS Code 2011 Cl. B11.3(a)(i), Use Class 1-2 residential/hotel"
+    : "FS Code 2011 Cl. B11.3(a)(iii), other use classifications";
   const deadRes = hasCorrAndEgress ? visibilityGraphShortestPath(startPt, choicePt, outerBBox, obstacles, corrBoxes) : { dist: NaN, path: [] };
   const euclidDead = Math.hypot(choicePt[0] - startPt[0], choicePt[1] - startPt[1]);
 
@@ -1310,7 +1323,27 @@ function runAudit(dxfText, occMode, title) {
   const minDoorW = doorWidths.length ? Math.min(...doorWidths) : null;
   const turnInfo = hasCorrAndEgress ? exactMaxTurningSquare(deadEndPt, corrBoxes, obstacles, 1500, 3500) : { has1500: false, maxSide: 0, bestSq: null, dist: null };
 
-  // Cap. 658 CoP \u00A74.2(b): internal structural columns are INCLUDED; bay windows & UBW (EXCLUDED_AREA) are EXCLUDED!
+  // Cap. 658 CoP \u00A74.2(b): internal structural columns and inside balconies/verandahs are INCLUDED; bay windows & UBW (EXCLUDED_AREA) are EXCLUDED!
+  const balcLayerHasInside = {};
+  const balcLayerHasOutside = {};
+  for (const b of balcBoxes) {
+    let totalInterM2 = 0;
+    for (const s of sduPolys) {
+      totalInterM2 += polyRectIntersectArea(s.pts, b.box) / 1e6;
+    }
+    if (totalInterM2 > 0.01) {
+      balcLayerHasInside[b.layer] = true;
+    } else {
+      balcLayerHasOutside[b.layer] = true;
+      warnings.push(`Balcony polygon on layer ${b.layer} (${b.areaM2.toFixed(2)} m2) lies outside the SDU boundary polygon and was NOT added to net_m2; confirm under Cap. 658 CoP \u00A74.2(b) whether it forms part of the SDU demise.`);
+    }
+  }
+  for (const ly of Object.keys(balcLayerHasOutside)) {
+    if (!balcLayerHasInside[ly] && layerMap[ly] === "INCLUDED_BALCONY") {
+      layerMap[ly] = "ADJACENT_BALCONY_MANUAL_CHECK";
+    }
+  }
+
   let minSdu = Infinity, worstSdu = null;
   const sduDetails = sduPolys.map(s => {
     const gross = shoelaceArea(s.pts);
@@ -1327,14 +1360,21 @@ function runAudit(dxfText, occMode, title) {
       const ia = polyRectIntersectArea(s.pts, c.box);
       if (ia > 1e-3) { includedColArea += ia; cols.push({ handle: c.handle, layer: c.layer, areaM2: +(ia / 1e6).toFixed(4) }); }
     }
+    let includedBalcArea = 0;
+    const includedBalconies = [];
+    for (const b of balcBoxes) {
+      const ia = polyRectIntersectArea(s.pts, b.box);
+      if (ia / 1e6 > 0.01) { includedBalcArea += ia; includedBalconies.push({ handle: b.handle, layer: b.layer, areaM2: +(ia / 1e6).toFixed(4) }); }
+    }
     const netM2 = Math.max(0, (gross - excludedCut) / 1e6);
     const rec = {
       handle: s.handle, box: sBox,
       grossM2: +(gross / 1e6).toFixed(4),
       includedColM2: +(includedColArea / 1e6).toFixed(4),
+      includedBalconiesM2: +(includedBalcArea / 1e6).toFixed(4),
       cutM2: +(excludedCut / 1e6).toFixed(4),
       netM2: +netM2.toFixed(4),
-      cols, excludedItems
+      cols, includedBalconies, excludedItems
     };
     if (netM2 < minSdu) { minSdu = netM2; worstSdu = rec; }
     return rec;
@@ -1364,15 +1404,17 @@ function runAudit(dxfText, occMode, title) {
       key: "FS_B11_3",
       name: "Fire-Exit Path Rule: Total Exit Travel Limit",
       labelTag: "Total Exit Path",
-      status: !hasCorrAndEgress ? "na" : (totalReachable && totalBest.dist <= 36000 + 1e-3 ? "pass" : "fail"),
-      pass: !hasCorrAndEgress || (totalReachable && totalBest.dist <= 36000 + 1e-3),
+      status: !hasCorrAndEgress ? "na" : (totalReachable && totalBest.dist <= totalLimit + 1e-3 ? "pass" : "fail"),
+      pass: !hasCorrAndEgress || (totalReachable && totalBest.dist <= totalLimit + 1e-3),
       valText: !hasCorrAndEgress
         ? "N/A (No corridor or exit layers found in this drawing)"
         : (totalReachable
-          ? `${(totalBest.dist / 1000).toFixed(2)} m to nearest protected exit (Limit <= 36.0 m)`
+          ? `${(totalBest.dist / 1000).toFixed(2)} m to nearest protected exit (Limit <= ${(totalLimit / 1000).toFixed(1)} m, ${totalClauseShort})`
           : "Blocked: No walkable corridor path to protected exit"),
-      shortfall: !hasCorrAndEgress ? "N/A" : (!totalReachable ? "Disconnected exit" : (totalBest.dist > 36000 ? `+${Math.round(totalBest.dist - 36000)} mm over limit` : "Compliant")),
-      cite: "FS Code 2011 Cl. B11.3(a)(iii): Total travel distance <= 36 m for storeys with 2+ protected exits in other use classifications (e.g., offices/shops) (Class 1-2: 24 m; Class 3: 30 m)",
+      shortfall: !hasCorrAndEgress ? "N/A" : (!totalReachable ? "Disconnected exit" : (totalBest.dist > totalLimit ? `+${Math.round(totalBest.dist - totalLimit)} mm over limit` : "Compliant")),
+      cite: occMode === "residential"
+        ? "FS Code 2011 Cl. B11.3(a)(i): Total travel distance <= 24.0 m for Use Class 1-2 residential/hotel storeys with 2+ protected exits (Class 3: 30 m; other use classifications Cl. B11.3(a)(iii): 36.0 m)"
+        : "FS Code 2011 Cl. B11.3(a)(iii): Total travel distance <= 36.0 m for storeys with 2+ protected exits in other use classifications (e.g., offices/shops) (Use Class 1-2 residential/hotel Cl. B11.3(a)(i): 24.0 m; Class 3: 30 m)",
       handle: "Total Exit Path",
       pin: exitPts[0]
     },
@@ -1386,7 +1428,7 @@ function runAudit(dxfText, occMode, title) {
         ? "N/A (No corridor and door-swing arc pairs found)"
         : `${Math.round(minSwing)} mm clear after 90-deg open door (Limit >= 1,050 mm)`,
       shortfall: (!hasCorrAndEgress || !swingDetails.length) ? "N/A" : (minSwing < 1050 ? `-${Math.round(1050 - minSwing)} mm too narrow` : "Compliant"),
-      cite: "FS Code 2011 Table B2: General building exit routes require >= 1,050 mm (4-30+ occupants; 31-200 requires 2 exit routes, 2,100 mm total width, 850 mm min door). Cap. 658 CoP \u00A74.4.1(b)-(c) caveat: inside a subdivided unit's shared corridor, 0.75 m (0.85 m for 31-200) is allowed if the original fire-rated principal-flat entrance door is retained, whereas 1.05 m is required if removed or inferior.",
+      cite: "FS Code 2011 Table B2: General building exit routes require >= 1,050 mm (4-30+ occupants; 31-200 requires 2 exit routes, 2,100 mm total width, 850 mm min door). Cap. 658 CoP \u00A74.4.1(b)-(c) caveat: inside a subdivided unit's shared corridor, 0.75 m (0.85 m for 31-200) is allowed if the original fire-rated principal-flat entrance door is retained or replaced equivalently, whereas 1.05 m is required if removed or inferior.",
       handle: "Door Swing",
       pin: worstSwing ? worstSwing.midPt : startPt
     },
@@ -1414,7 +1456,7 @@ function runAudit(dxfText, occMode, title) {
         ? `Net ${worstSdu.netM2.toFixed(2)} m2 = Gross ${worstSdu.grossM2.toFixed(2)} m2 (incl. ${worstSdu.includedColM2.toFixed(2)} m2 internal column) minus ${worstSdu.cutM2.toFixed(2)} m2 excluded bay window/UBW (Limit >= 8.00 m2)`
         : (warnings.length ? "WARNING: UNCLOSED_BOUNDARY (close doorway threshold to measure Cap. 658 area)" : "N/A (No subdivided flat boundary found in this drawing)"),
       shortfall: !worstSdu ? (warnings.length ? "UNCLOSED_BOUNDARY" : "N/A") : (worstSdu.netM2 < 8.0 ? `-${(8.0 - worstSdu.netM2).toFixed(2)} m2 under limit` : "Compliant"),
-      cite: "HK Housing Bureau Cap. 658 CoP \u00A74.2(b): Includes columns, partition walls, balconies, and verandahs; excludes bay windows & UBW (>= 8.00 m2). 12-month grace-period registration ending 28 Feb 2027 requires a qualifying tenancy between 4 Jul and 3 Oct 2025 plus owner consent.",
+      cite: "HK Housing Bureau Cap. 658 CoP \u00A74.2(b): Includes columns, partition walls, balconies, and verandahs; excludes bay windows & UBW (>= 8.00 m2). Requires a qualifying tenancy between 4 Jul and 3 Oct 2025 plus owner consent for pre-existing SDUs grace-period registration (12-month window ending 28 Feb 2027).",
       handle: "Cap. 658 Area",
       pin: worstSdu ? [(worstSdu.box[0] + worstSdu.box[2]) / 2, (worstSdu.box[1] + worstSdu.box[3]) / 2] : startPt
     }
