@@ -393,7 +393,7 @@ function classifyLayer(layerName) {
     return layerOverrides[raw];
   }
   const u = raw.toUpperCase();
-  // Cap. 658 CoP §4.2(b) excluded areas: bay windows & unauthorised building works (UBW)
+  // Cap. 658 CoP \u00A74.2(b) excluded areas: bay windows & unauthorised building works (UBW)
   if (
     u.includes("BAY_WIN") || u.includes("BAY-WIN") || u.includes("BAYWIN") || u.includes("BAY_WINDOW") || u.includes("BAY-WINDOW") ||
     u.includes("UBW") || u.includes("ILLEGAL") || u.includes("UNAUTH") || u.includes("PROJ") ||
@@ -1072,7 +1072,7 @@ const PRESETS = {
     gptNote: {
       gptVerdict: "PASS (0 breaches)",
       gptDetail: "Both a General AI and PlanProof pass this office plan, though a General AI estimates walking distance instead of tracing exact paths around solid walls.",
-      ppDetail: "All 5 Hong Kong building rules verified locally with exact walkable path math and Cap. 658 CoP §4.2(b) internal floor area verification."
+      ppDetail: "All 5 Hong Kong building rules verified locally with exact walkable path math and Cap. 658 CoP \u00A74.2(b) internal floor area verification."
     },
     cfg: {
       W: 24000, H: 14000,
@@ -1131,8 +1131,8 @@ const PRESETS = {
     occ: "residential",
     gptNote: {
       gptVerdict: "FALSE PASS (Missed 0.53 m2 Bay-Window & UBW Exclusion)",
-      gptDetail: "A General AI read only the outer room boundary (3.0 m x 2.8 m = 8.40 m2 >= 8.00 m2) or confused Cap. 658 §4.2(b) rules by misclassifying columns vs. bay windows and UBW.",
-      ppDetail: "Per HK Housing Bureau Cap. 658 CoP §4.2(b), PlanProof INCLUDES the 0.22 m2 internal structural column and EXCLUDES the Bay Window (0.38 m2, A-BAY-WINDOW) + Unauthorised Building Work projection (0.15 m2, A-UBW-PROJ) = 0.53 m2 excluded, proving Net Statutory Internal Floor Area is 7.87 m2 (FAIL by 0.13 m2)."
+      gptDetail: "A General AI read only the outer room boundary (3.0 m x 2.8 m = 8.40 m2 >= 8.00 m2) or confused Cap. 658 \u00A74.2(b) rules by misclassifying columns vs. bay windows and UBW.",
+      ppDetail: "Per HK Housing Bureau Cap. 658 CoP \u00A74.2(b), PlanProof INCLUDES the 0.22 m2 internal structural column and EXCLUDES the Bay Window (0.38 m2, A-BAY-WINDOW) + Unauthorised Building Work projection (0.15 m2, A-UBW-PROJ) = 0.53 m2 excluded, proving Net Statutory Internal Floor Area is 7.87 m2 (FAIL by 0.13 m2)."
     },
     cfg: {
       W: 22000, H: 13000,
@@ -1298,7 +1298,7 @@ function runAudit(dxfText, occMode, title) {
   const minDoorW = doorWidths.length ? Math.min(...doorWidths) : null;
   const turnInfo = hasCorrAndEgress ? exactMaxTurningSquare(deadEndPt, corrBoxes, obstacles, 1500, 3500) : { has1500: false, maxSide: 0, bestSq: null, dist: null };
 
-  // Cap. 658 CoP §4.2(b): internal structural columns are INCLUDED; bay windows & UBW (EXCLUDED_AREA) are EXCLUDED!
+  // Cap. 658 CoP \u00A74.2(b): internal structural columns are INCLUDED; bay windows & UBW (EXCLUDED_AREA) are EXCLUDED!
   let minSdu = Infinity, worstSdu = null;
   const sduDetails = sduPolys.map(s => {
     const gross = shoelaceArea(s.pts);
@@ -1344,7 +1344,7 @@ function runAudit(dxfText, occMode, title) {
           ? `${(deadRes.dist / 1000).toFixed(2)} m walkable (Limit <= ${(deadLimit / 1000).toFixed(1)} m; straight-line ${(euclidDead / 1000).toFixed(2)} m)`
           : "Blocked: No walkable corridor path between Start and Exit Junction"),
       shortfall: !hasCorrAndEgress ? "N/A" : (!deadReachable ? "Disconnected path" : (deadRes.dist > deadLimit ? `+${Math.round(deadRes.dist - deadLimit)} mm over limit` : "Compliant")),
-      cite: "Hong Kong Fire Safety Code: Dead-end corridor travel limit",
+      cite: "FS Code 2011 Cl. B11.2(a)-(c): Dead-end travel limit (Class 1-2: 24 m in-flat + 15 m common corridor; Class 3: 12 m; other classes: 18 m)",
       handle: "Dead-End Path",
       pin: deadRes.path.length ? deadRes.path[Math.floor(deadRes.path.length / 2)] : startPt
     },
@@ -1360,7 +1360,7 @@ function runAudit(dxfText, occMode, title) {
           ? `${(totalBest.dist / 1000).toFixed(2)} m to nearest protected exit (Limit <= 36.0 m)`
           : "Blocked: No walkable corridor path to protected exit"),
       shortfall: !hasCorrAndEgress ? "N/A" : (!totalReachable ? "Disconnected exit" : (totalBest.dist > 36000 ? `+${Math.round(totalBest.dist - 36000)} mm over limit` : "Compliant")),
-      cite: "Hong Kong Fire Safety Code: Total exit travel limit <= 36.0 m",
+      cite: "FS Code 2011 Cl. B11.3(a)(iii): Total travel distance <= 36 m for storeys with 2+ protected exits in offices/commercial (Class 1-2: 24 m; Class 3: 30 m)",
       handle: "Total Exit Path",
       pin: exitPts[0]
     },
@@ -1374,12 +1374,12 @@ function runAudit(dxfText, occMode, title) {
         ? "N/A (No corridor and door-swing arc pairs found)"
         : `${Math.round(minSwing)} mm clear after 90-deg open door (Limit >= 1,050 mm)`,
       shortfall: (!hasCorrAndEgress || !swingDetails.length) ? "N/A" : (minSwing < 1050 ? `-${Math.round(1050 - minSwing)} mm too narrow` : "Compliant"),
-      cite: "Hong Kong Fire Safety Code: Minimum clear hallway width >= 1,050 mm",
+      cite: "FS Code 2011 Table B2: Minimum clear exit route width >= 1,050 mm (4-30 occupants upward; 31-200 occupants requires 2 exit routes, 2,100 mm total width, and 850 mm min exit door)",
       handle: "Door Swing",
       pin: worstSwing ? worstSwing.midPt : startPt
     },
     {
-      key: "BFA_2008",
+      key: "BFA_DIV9_TURNING",
       name: "Wheelchair Turning Box & Door Width",
       labelTag: "Wheelchair Space",
       status: !hasCorrAndEgress ? "na" : (turnInfo.has1500 && (minDoorW === null || minDoorW >= 800 - 1e-3) ? "pass" : "fail"),
@@ -1388,13 +1388,13 @@ function runAudit(dxfText, occMode, title) {
         ? "N/A (No corridor zone found in this drawing)"
         : `Max turning box ${Math.round(turnInfo.maxSide)}x${Math.round(turnInfo.maxSide)} mm (Req 1,500 mm within 3.5 m) | Min door ${minDoorW !== null ? Math.round(minDoorW) + ' mm' : 'N/A'} (>= 800 mm)`,
       shortfall: !hasCorrAndEgress ? "N/A" : (!turnInfo.has1500 ? `-${Math.round(1500 - turnInfo.maxSide)} mm turning box` : (minDoorW !== null && minDoorW < 800 ? `-${Math.round(800 - minDoorW)} mm door` : "Compliant")),
-      cite: "Hong Kong Barrier-Free Access Rule: Wheelchair turning box & door width",
+      cite: "BFA 2008 Division 9, Para 31(b) (1,500 x 1,500 mm turning space within 3,500 mm of dead end) & Division 10, Para 38 (>= 800 mm clear door width)",
       handle: "Wheelchair Box",
       pin: [deadEndPt[0] + 1000, deadEndPt[1]]
     },
     {
       key: "CAP658",
-      name: "Cap. 658 Basic Housing Unit Internal Floor Area (CoP §4.2(b))",
+      name: "Cap. 658 Basic Housing Unit Internal Floor Area (CoP \u00A74.2(b))",
       labelTag: "Cap. 658 Area",
       status: !sduDetails.length ? "na" : (minSdu >= 8.00 - 1e-4 ? "pass" : "fail"),
       pass: !sduDetails.length || minSdu >= 8.00 - 1e-4,
@@ -1402,7 +1402,7 @@ function runAudit(dxfText, occMode, title) {
         ? `Net ${worstSdu.netM2.toFixed(2)} m2 = Gross ${worstSdu.grossM2.toFixed(2)} m2 (incl. ${worstSdu.includedColM2.toFixed(2)} m2 internal column) minus ${worstSdu.cutM2.toFixed(2)} m2 excluded bay window/UBW (Limit >= 8.00 m2)`
         : (warnings.length ? "WARNING: UNCLOSED_BOUNDARY (close doorway threshold to measure Cap. 658 area)" : "N/A (No subdivided flat boundary found in this drawing)"),
       shortfall: !worstSdu ? (warnings.length ? "UNCLOSED_BOUNDARY" : "N/A") : (worstSdu.netM2 < 8.0 ? `-${(8.0 - worstSdu.netM2).toFixed(2)} m2 under limit` : "Compliant"),
-      cite: "HK Housing Bureau Cap. 658 CoP §4.2(b): Includes partitions/columns; excludes bay windows & UBW (>= 8.00 m2)",
+      cite: "HK Housing Bureau Cap. 658 CoP \u00A74.2(b): Includes partitions/columns; excludes bay windows & UBW (>= 8.00 m2)",
       handle: "Cap. 658 Area",
       pin: worstSdu ? [(worstSdu.box[0] + worstSdu.box[2]) / 2, (worstSdu.box[1] + worstSdu.box[3]) / 2] : startPt
     }

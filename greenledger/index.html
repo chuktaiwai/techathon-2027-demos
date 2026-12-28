@@ -768,7 +768,7 @@ function renderSwitchDetector() {
   document.getElementById("sw-pen").textContent = fmtHkd(lpt.shortPen) + "/mo";
   document.getElementById("sw-lpt").textContent = fmtHkd(lpt.total) + "/mo";
   document.getElementById("sw-bulk").textContent = fmtHkd(bulk.total) + "/mo";
-  document.getElementById("sw-callout").innerHTML = `<strong>Live Plan-Switch Check:</strong> Both sections use the exact same 2026 electricity bill math on 2,587.18 kVA / 1,020,000 kWh. Switching from the Large-User Plan to Standard Plan removes the ${lpt.shortKva.toFixed(2)} kVA (${fmtHkd(lpt.shortPen)}/mo) shortfall penalty and saves <strong>${fmtHkd(mSave)}/mo (${fmtHkd(aSave)}/year)</strong> with Zero Hardware Cost.`;
+  document.getElementById("sw-callout").innerHTML = `<strong>Live Plan-Switch Check:</strong> Both sections use the exact same 2026 electricity bill math on 2,587.18 kVA / 1,900 kVA off-peak / 640k+380k kWh / 48.5c fuel. Switching from the Large-User Plan to Standard Plan removes the ${lpt.shortKva.toFixed(2)} kVA (${fmtHkd(lpt.shortPen)}/mo) shortfall penalty and saves <strong>${fmtHkd(mSave)}/mo (${fmtHkd(aSave)}/year, unrounded HK$${mSave.toFixed(3)}/mo x 12)</strong> with Zero Hardware Cost.`;
 }
 
 // =============================================================================
