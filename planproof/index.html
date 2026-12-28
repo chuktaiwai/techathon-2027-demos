@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>PlanProof | HK BD AutoCAD DXF Compliance Pre-Checker</title>
+<title>PlanProof | Hong Kong 2D AutoCAD Floor-Plan Checker</title>
 <style>
   :root {
     --bg: #ffffff;
@@ -218,8 +218,8 @@
   <div>
     <a href="../">&larr; Demo Hub</a>
     <span style="margin:0 10px;color:#64748b;">|</span>
-    <span class="pill">LOCAL IN-BROWSER DXF KERNEL</span>
-    <span style="margin-left:8px;">Zero CAD files leave your computer. Exact AC1015 ASCII .dxf parser + computational geometry.</span>
+    <span class="pill">LOCAL FLOOR-PLAN CHECKER</span>
+    <span style="margin-left:8px;">Your drawings stay on your computer. Exact 2D AutoCAD .dxf millimeter measurements in your browser.</span>
   </div>
   <div id="perf-badge" style="font-family:ui-monospace,monospace;font-size:12px;color:#a7f3d0;">Ready</div>
 </div>
@@ -227,31 +227,31 @@
 <div class="wrap">
   <div class="header-row">
     <div>
-      <h1>PlanProof: HK Buildings Department DXF Pre-Checker</h1>
-      <div class="sub">Deterministic Liang-Barsky + Dijkstra egress pathfinder, all-quadrant 90-deg door-swing pinch detector, BFA 2008 turning square, and exact polygon-clipped Cap. 658 SDU net area minus columns.</div>
+      <h1>PlanProof: Hong Kong 2D Floor-Plan Checker</h1>
+      <div class="sub">Checks walkable fire-exit paths around solid walls, open door-swing clearance, wheelchair turning space, and subdivided flat net area after subtracting structural columns.</div>
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;">
       <button class="btn" onclick="downloadCurrentDxf()">Download Preset .dxf</button>
-      <button class="btn btn-primary" onclick="downloadAuditReport()">Download Pre-Check Audit Report</button>
+      <button class="btn btn-primary" onclick="downloadAuditReport()">Download Pre-Check Report</button>
     </div>
   </div>
 
   <div class="controls-bar">
-    <span style="font-size:12px;font-weight:800;color:var(--muted);text-transform:uppercase;">HK Presets:</span>
-    <button class="btn active" id="pre-C01" onclick="loadPreset('C01')">C01: Compliant HK Office</button>
-    <button class="btn" id="pre-V02" onclick="loadPreset('V02')">V02: Dead-End L-Corridor (21.4m &gt; 18m)</button>
-    <button class="btn" id="pre-V05" onclick="loadPreset('V05')">V05: Door-Swing Pinch (820mm &lt; 1,050mm)</button>
-    <button class="btn" id="pre-V10" onclick="loadPreset('V10')">V10: Cap. 658 SDU 7.87 m2 Column Trap</button>
+    <span style="font-size:12px;font-weight:800;color:var(--muted);text-transform:uppercase;">Sample Plans:</span>
+    <button class="btn active" id="pre-C01" onclick="loadPreset('C01')">Compliant Office Plan</button>
+    <button class="btn" id="pre-V02" onclick="loadPreset('V02')">Long Dead-End Corridor (21.4 m &gt; 18 m)</button>
+    <button class="btn" id="pre-V05" onclick="loadPreset('V05')">Door-Swing Pinch (820 mm &lt; 1,050 mm)</button>
+    <button class="btn" id="pre-V10" onclick="loadPreset('V10')">Subdivided Flat Column Trap (7.87 m2)</button>
     <select id="occ-select" class="ctrl-select" onchange="rerunCurrent()">
-      <option value="office">Occupancy: Office / Commercial (Dead-End &lt;= 18,000 mm)</option>
-      <option value="residential">Occupancy: Residential / SDU (Dead-End &lt;= 15,000 mm)</option>
+      <option value="office">Building Type: Office / Shop (Dead-End &lt;= 18 m)</option>
+      <option value="residential">Building Type: Residential / Flat (Dead-End &lt;= 15 m)</option>
     </select>
-    <button class="btn btn-warn" id="btn-compare" onclick="toggleCompare()">Compare vs. GPT-6.3-Astra Raw-DXF Failure</button>
+    <button class="btn btn-warn" id="btn-compare" onclick="toggleCompare()">Compare vs. General AI Mistake</button>
   </div>
 
   <div class="drop-zone" id="drop-zone">
     <div>
-      <strong>Drag &amp; drop any local AutoCAD ASCII .dxf file here</strong> (supports LINE, LWPOLYLINE, POLYLINE, ARC, CIRCLE, recursive INSERT/BLOCK expansion up to depth 8, and messy HK layer names).
+      <strong>Drag and drop any AutoCAD .dxf floor plan here</strong> to check walls, doors, columns, and corridors locally (auto-matches messy architect layer names).
     </div>
     <div>
       <input type="file" id="dxf-file-input" accept=".dxf,.txt" style="display:none" onchange="handleFileSelect(event)">
@@ -264,19 +264,19 @@
     <div class="panel">
       <div class="panel-head">
         <div class="panel-title" id="viewer-title">Floor Plan Redline Viewer</div>
-        <div class="panel-meta" id="viewer-meta">Entities: 0 | Parse + Geometry: 0.0 ms</div>
+        <div class="panel-meta" id="viewer-meta">Entities: 0 | Check Time: 0.0 ms</div>
       </div>
       <div class="svg-stage" id="svg-stage"></div>
       <div class="legend">
-        <div class="leg-item"><span class="swatch" style="background:#94a3b8;"></span>Solid Walls / LINEs</div>
-        <div class="leg-item"><span class="swatch" style="background:#f59e0b;"></span>RC Structural Columns</div>
+        <div class="leg-item"><span class="swatch" style="background:#94a3b8;"></span>Solid Walls</div>
+        <div class="leg-item"><span class="swatch" style="background:#f59e0b;"></span>Structural Columns</div>
         <div class="leg-item"><span class="swatch" style="background:#1e3a5f;border:1px solid #38bdf8;"></span>Walkable Corridor</div>
-        <div class="leg-item"><span class="swatch" style="background:#064e3b;border:1px solid #34d399;"></span>Cap. 658 SDU Zone</div>
-        <div class="leg-item"><span class="swatch" style="background:#38bdf8;"></span>Dijkstra Walkable Path</div>
-        <div class="leg-item"><span class="swatch" style="background:#ef4444;"></span>Violation Badge (Clickable)</div>
+        <div class="leg-item"><span class="swatch" style="background:#064e3b;border:1px solid #34d399;"></span>Subdivided Flat Zone</div>
+        <div class="leg-item"><span class="swatch" style="background:#38bdf8;"></span>Walkable Exit Path</div>
+        <div class="leg-item"><span class="swatch" style="background:#ef4444;"></span>Rule Breach (Click to Inspect)</div>
       </div>
       <div class="layer-box">
-        <strong>Auto-Normalized HK Architect Layers:</strong>
+        <strong>Auto-Matched Drawing Layers:</strong>
         <div class="layer-chips" id="layer-chips"></div>
       </div>
     </div>
@@ -284,18 +284,18 @@
     <!-- Right: Audit Results & GPT-6.3-Astra Comparison -->
     <div class="panel">
       <div class="panel-head">
-        <div class="panel-title">Statutory Compliance Audit (5 HK Rules)</div>
+        <div class="panel-title">Hong Kong Building Compliance Check (5 Rules)</div>
         <div class="panel-meta" id="verdict-meta">Status</div>
       </div>
       <div class="summary-strip">
-        <div class="kpi"><div class="k">Violations</div><div class="v" id="kpi-viol">0</div></div>
-        <div class="kpi"><div class="k">Dead-End</div><div class="v" id="kpi-dead">0.0m</div></div>
-        <div class="kpi"><div class="k">Min Swing Clear</div><div class="v" id="kpi-swing">0mm</div></div>
-        <div class="kpi"><div class="k">SDU Net Area</div><div class="v" id="kpi-sdu">0.00 m2</div></div>
+        <div class="kpi"><div class="k">Rule Breaches</div><div class="v" id="kpi-viol">0</div></div>
+        <div class="kpi"><div class="k">Dead-End Path</div><div class="v" id="kpi-dead">0.0m</div></div>
+        <div class="kpi"><div class="k">Door Clearance</div><div class="v" id="kpi-swing">0mm</div></div>
+        <div class="kpi"><div class="k">Flat Net Area</div><div class="v" id="kpi-sdu">0.00 m2</div></div>
       </div>
       <div class="rule-list" id="rule-list"></div>
       <div class="compare-box" id="compare-box">
-        <h3>GPT-6.3-Astra Raw-DXF Failure vs. PlanProof Deterministic Kernel</h3>
+        <h3>Why a General AI Missed This vs. PlanProof Exact Geometry</h3>
         <div class="compare-grid" id="compare-grid"></div>
       </div>
     </div>
