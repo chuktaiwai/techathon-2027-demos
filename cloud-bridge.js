@@ -19,7 +19,7 @@
   const PRODUCT_META = {
     planproof: { name: "PlanProof HK SME Pro", price: "HK$1,800/mo", accept: ".dxf", fileLabel: "Upload .dxf to Live VPS ezdxf Solver" },
     rosterproof: { name: "RosterProof HK Pro", price: "HK$1,200/mo", accept: ".csv", fileLabel: "Upload Staff .csv to Live VPS HiGHS MILP" },
-    greenledger: { name: "GreenLedger HK v2 Pro (HK$24,000/yr)", price: "HK$2,000/mo", accept: ".csv", fileLabel: "Upload Load .csv to Live VPS HiGHS MILP" },
+    greenledger: { name: "GreenLedger HK Pro (HK$24,000/yr)", price: "HK$2,000/mo", accept: ".csv", fileLabel: "Upload Load .csv to Live VPS HiGHS MILP" },
     hub: { name: "HK Techathon+ 2027 Cloud Suite", price: "HK$1,200 - HK$2,000/mo" }
   };
 
@@ -314,7 +314,7 @@
       <select class="cb-input" id="cb-up-prod">
         <option value="planproof" ${defaultProd === "planproof" ? "selected" : ""}>PlanProof HK SME Pro — HK$1,800/mo</option>
         <option value="rosterproof" ${defaultProd === "rosterproof" ? "selected" : ""}>RosterProof HK Pro — HK$1,200/mo</option>
-        <option value="greenledger" ${defaultProd === "greenledger" ? "selected" : ""}>GreenLedger HK v2 Pro (HK$24,000/yr) — HK$2,000/mo</option>
+        <option value="greenledger" ${defaultProd === "greenledger" ? "selected" : ""}>GreenLedger HK Pro (HK$24,000/yr) — HK$2,000/mo</option>
       </select>
       <div id="cb-up-msg" style="font-size:12px;color:#0f172a;margin-bottom:10px;background:#f8fafc;padding:8px;border-radius:6px;">Ready to create Stripe Test Checkout Session.</div>
       <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;">
