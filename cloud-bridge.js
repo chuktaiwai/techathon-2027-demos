@@ -17,9 +17,9 @@
   const PRODUCT = document.currentScript?.dataset?.product || "hub";
 
   const PRODUCT_META = {
-    planproof: { name: "PlanProof HK SME Pro", price: "HK$1,800/mo", accept: ".dxf", fileLabel: "Upload .dxf to Live VPS ezdxf Solver" },
-    rosterproof: { name: "RosterProof HK Pro", price: "HK$1,200/mo", accept: ".csv", fileLabel: "Upload Staff .csv to Live VPS HiGHS MILP" },
-    greenledger: { name: "GreenLedger HK Pro (HK$24,000/yr)", price: "HK$2,000/mo", accept: ".csv", fileLabel: "Upload Load .csv to Live VPS HiGHS MILP" },
+    planproof: { name: "PlanProof HK SME Pro", price: "HK$1,800/mo", accept: ".dxf", fileLabel: "Upload .dxf to Live Cloud Checker" },
+    rosterproof: { name: "RosterProof HK Pro", price: "HK$1,200/mo", accept: ".csv", fileLabel: "Upload Staff .csv to Live Cloud Planner" },
+    greenledger: { name: "GreenLedger HK Pro (HK$24,000/yr)", price: "HK$2,000/mo", accept: ".csv", fileLabel: "Upload Load .csv to Live Cloud Saver" },
     hub: { name: "HK Techathon+ 2027 Cloud Suite", price: "HK$1,200 - HK$2,000/mo" }
   };
 
@@ -147,8 +147,8 @@
     bar.id = "cloud-bridge-bar";
     bar.innerHTML = `
       <div class="cb-group">
-        <span id="cb-status-badge" class="cb-badge cb-offline"><span class="cb-dot"></span>Checking Live Cloud Solver...</span>
-        <span class="cb-impact-pill" id="cb-impact-counter">Live SQLite Impact: loading...</span>
+        <span id="cb-status-badge" class="cb-badge cb-offline"><span class="cb-dot"></span>Checking Live Cloud Server...</span>
+        <span class="cb-impact-pill" id="cb-impact-counter">Live Usage Counter: loading...</span>
       </div>
       <div class="cb-group">
         <span id="cb-user-status" style="font-weight:700;color:#475569;">Guest Demo Mode</span>
@@ -172,18 +172,18 @@
       panel.innerHTML = `
         <div class="cb-panel-head">
           <div>
-            <div class="cb-panel-title">Live Production Cloud Solver (HostBRR VPS FastAPI &mdash; ${meta.name})</div>
-            <div style="font-size:12px;color:#475569;" id="cb-engine-sub">Runs real server-side Python ezdxf / SciPy HiGHS MILP, persists SQLite impact telemetry, and generates downloadable ReportLab PDF reports.</div>
+            <div class="cb-panel-title">Live Cloud Server (${meta.name})</div>
+            <div style="font-size:12px;color:#475569;" id="cb-engine-sub">Runs our live server-side Python math engine, logs real usage totals, and builds downloadable PDF compliance reports.</div>
           </div>
           <div class="cb-group">
             ${PRODUCT === "planproof" ? `<a class="cb-btn" href="${API_BASE}/planproof/sample.dxf" download>Download Sample .dxf</a>` : ""}
             <input type="file" id="cb-file-input" accept="${meta.accept}" style="display:none">
             <button class="cb-btn" id="cb-btn-upload">${meta.fileLabel}</button>
-            <button class="cb-btn cb-btn-accent" id="cb-btn-run">Run Live VPS Solver Now</button>
+            <button class="cb-btn cb-btn-accent" id="cb-btn-run">Run Live Cloud Check</button>
           </div>
         </div>
         <div class="cb-result" id="cb-result-box">
-          Click <strong>Run Live VPS Solver Now</strong> or upload a real file to execute on <code>https://vps.chuktaiwai.com/techathon-api/</code>.
+          Click <strong>Run Live Cloud Check</strong> or upload your own file to run on our live server.
         </div>
       `;
       const headerRow = wrap.querySelector(".header-row, header");
@@ -312,9 +312,9 @@
       <p style="font-size:12.5px;color:#475569;margin-bottom:10px;">Simulates Stripe Checkout + Webhook on HostBRR VPS and upgrades your SQLite account to <code>pro_test</code> with unlimited solver runs.</p>
       <label style="display:block;font-size:12px;font-weight:700;margin-bottom:4px;">Select Product Subscription:</label>
       <select class="cb-input" id="cb-up-prod">
-        <option value="planproof" ${defaultProd === "planproof" ? "selected" : ""}>PlanProof HK SME Pro — HK$1,800/mo</option>
-        <option value="rosterproof" ${defaultProd === "rosterproof" ? "selected" : ""}>RosterProof HK Pro — HK$1,200/mo</option>
-        <option value="greenledger" ${defaultProd === "greenledger" ? "selected" : ""}>GreenLedger HK Pro (HK$24,000/yr) — HK$2,000/mo</option>
+        <option value="planproof" ${defaultProd === "planproof" ? "selected" : ""}>PlanProof HK SME Pro: HK$1,800/mo</option>
+        <option value="rosterproof" ${defaultProd === "rosterproof" ? "selected" : ""}>RosterProof HK Pro: HK$1,200/mo</option>
+        <option value="greenledger" ${defaultProd === "greenledger" ? "selected" : ""}>GreenLedger HK Pro (HK$24,000/yr): HK$2,000/mo</option>
       </select>
       <div id="cb-up-msg" style="font-size:12px;color:#0f172a;margin-bottom:10px;background:#f8fafc;padding:8px;border-radius:6px;">Ready to create Stripe Test Checkout Session.</div>
       <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;">
@@ -375,10 +375,10 @@
             </div>
           </div>
           <div class="cb-grid">
-            <div class="cb-kpi"><div class="k">Statutory Flags Caught</div><div class="v" style="color:#b91c1c;">${data.compliance_issues_caught} / 5</div></div>
-            <div class="cb-kpi"><div class="k">Dead-End Walkable</div><div class="v">${m.deadend_walkable_mm ?? "N/A"} mm</div></div>
-            <div class="cb-kpi"><div class="k">Corridor After Swing</div><div class="v">${m.min_corridor_clear_after_swing_mm ?? "N/A"} mm</div></div>
-            <div class="cb-kpi"><div class="k">SDU Net Area (Cap. 658)</div><div class="v">${m.min_sdu_net_area_m2 ?? "N/A"} m2</div></div>
+            <div class="cb-kpi"><div class="k">Rule Breaches Caught</div><div class="v" style="color:#b91c1c;">${data.compliance_issues_caught} / 5</div></div>
+            <div class="cb-kpi"><div class="k">Dead-End Path</div><div class="v">${m.deadend_walkable_mm ?? "N/A"} mm</div></div>
+            <div class="cb-kpi"><div class="k">Door Clearance</div><div class="v">${m.min_corridor_clear_after_swing_mm ?? "N/A"} mm</div></div>
+            <div class="cb-kpi"><div class="k">Flat Net Area</div><div class="v">${m.min_sdu_net_area_m2 ?? "N/A"} m2</div></div>
             <div class="cb-kpi"><div class="k">Report ID</div><div class="v"><code>${data.report_id}</code></div></div>
           </div>
         `;
@@ -404,10 +404,10 @@
             </div>
           </div>
           <div class="cb-grid">
-            <div class="cb-kpi"><div class="k">Cap. 57 / 468 Violations</div><div class="v" style="color:#047857;">${a.total_violations ?? 0}</div></div>
-            <div class="cb-kpi"><div class="k">28-Day Optimal Wage</div><div class="v">HK$${Number(a.total_wage_cost_hkd || 0).toLocaleString()}</div></div>
+            <div class="cb-kpi"><div class="k">Legal Breaches</div><div class="v" style="color:#047857;">${a.total_violations ?? 0}</div></div>
+            <div class="cb-kpi"><div class="k">28-Day Total Wages</div><div class="v">HK$${Number(a.total_wage_cost_hkd || 0).toLocaleString()}</div></div>
             <div class="cb-kpi"><div class="k">Optimality Gap</div><div class="v">${data.optimality_gap_pct}%</div></div>
-            <div class="cb-kpi"><div class="k">Statutory Risk Avoided</div><div class="v">HK$${Number(data.statutory_risk_avoided_hkd || 0).toLocaleString()}</div></div>
+            <div class="cb-kpi"><div class="k">Legal Risk Avoided</div><div class="v">HK$${Number(data.statutory_risk_avoided_hkd || 0).toLocaleString()}</div></div>
             <div class="cb-kpi"><div class="k">Report ID</div><div class="v"><code>${data.report_id}</code></div></div>
           </div>
         `;
@@ -429,14 +429,14 @@
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
             <div><strong>Solver Engine:</strong> <code>${data.solver_engine}</code> &bull; Tariff: <strong>${data.tariff}</strong> &bull; Solve: <strong>${data.solve_time_ms} ms</strong></div>
             <div class="cb-group">
-              <a class="cb-btn cb-btn-accent" href="${data.pdf_url}" target="_blank" download>Download Cap. 610 PDF Report</a>
+              <a class="cb-btn cb-btn-accent" href="${data.pdf_url}" target="_blank" download>Download Carbon &amp; Savings PDF</a>
             </div>
           </div>
           <div class="cb-grid">
             <div class="cb-kpi"><div class="k">Monthly Saving</div><div class="v" style="color:#047857;">HK$${Number(data.monthly_saving_hkd || 0).toLocaleString()} (${data.saving_pct}%)</div></div>
-            <div class="cb-kpi"><div class="k">Peak kVA Shaved</div><div class="v">-${data.peak_kva_cut} kVA</div></div>
-            <div class="cb-kpi"><div class="k">Energy / CO2e Saved</div><div class="v">${data.kwh_saved} kWh / ${data.co2_kg_saved} kg</div></div>
-            <div class="cb-kpi"><div class="k">Comfort Violation</div><div class="v">${data.comfort_violation_c_hours} C-h</div></div>
+            <div class="cb-kpi"><div class="k">Peak Power Cut</div><div class="v">-${data.peak_kva_cut} kVA</div></div>
+            <div class="cb-kpi"><div class="k">Power &amp; CO2e Saved</div><div class="v">${data.kwh_saved} kWh / ${data.co2_kg_saved} kg</div></div>
+            <div class="cb-kpi"><div class="k">Comfort Breach</div><div class="v">${data.comfort_violation_c_hours} C-h</div></div>
             <div class="cb-kpi"><div class="k">Report ID</div><div class="v"><code>${data.report_id}</code></div></div>
           </div>
         `;
