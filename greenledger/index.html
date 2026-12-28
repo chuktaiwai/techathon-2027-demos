@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>GreenLedger HK | 2026 CLP/HKE Tariff Optimizer &amp; SHA-256 ESG Auditor</title>
+<title>GreenLedger HK | Hong Kong Building Electricity &amp; Carbon Saver</title>
 <style>
   :root {
     --bg: #ffffff;
@@ -152,8 +152,8 @@
   <div>
     <a href="../">&larr; Demo Hub</a>
     <span style="margin:0 10px;color:#64748b;">|</span>
-    <span class="pill">LOCAL IN-BROWSER ENGINE + WEBCRYPTO SHA-256</span>
-    <span style="margin-left:8px;">Zero meter CSVs leave your computer. Exact 2026 CLP Bulk/LPT &amp; HKE MD formulas + continuous 24h 1R1C thermal physics.</span>
+    <span class="pill">LOCAL POWER &amp; CARBON SAVER</span>
+    <span style="margin-left:8px;">Your meter files stay on your computer. Exact 2026 CLP Power and HK Electric billing math plus 24-hour room temperature simulation.</span>
   </div>
   <div id="perf-badge" style="font-family:ui-monospace,monospace;font-size:12px;color:#a7f3d0;">Ready</div>
 </div>
@@ -161,24 +161,24 @@
 <div class="wrap">
   <div class="header-row">
     <div>
-      <h1>GreenLedger HK: 2026 Tariff Optimizer &amp; SHA-256 Carbon Auditor</h1>
-      <div class="sub">Exact 2026 CLP Bulk / CLP LPT / HK Electric MD billing engine, 48-interval continuous 1R1C thermal peak-shaving simulator with local CSV upload, PF capacitor payback, live LPT vs Bulk switch detector, and live HKEX Part D / EMSD EAC 2024 hash chain.</div>
+      <h1>GreenLedger HK: Building Electricity &amp; Carbon Saver</h1>
+      <div class="sub">Cuts commercial peak power bills with staggered air-conditioning schedules, calculates exact 2026 CLP and HK Electric tariffs, checks tariff-switch savings, and locks carbon reports with a tamper-proof fingerprint.</div>
     </div>
     <div style="font-size:12px;font-weight:700;color:var(--green);background:var(--green-soft);padding:6px 12px;border-radius:8px;">
-      Locked 2025 Scope 2: CLP HK 0.34 | HKE 0.59 kg CO2e/kWh (Not CLP Group 0.50)
+      Official Grid Carbon Factors: CLP HK 0.34 | HK Electric 0.59 kg CO2e/kWh
     </div>
   </div>
 
   <!-- MODULE 1: 48-INTERVAL PEAK-SHAVING & 1R1C THERMAL COMFORT SIMULATOR -->
   <div class="section">
     <div class="sec-head">
-      <div class="sec-title">1. Interactive 48-Interval (30-Min) Peak-Shaving &amp; Continuous 1R1C Thermal Simulator (22.0 to 25.0 C)</div>
+      <div class="sec-title">1. 24-Hour Peak-Demand &amp; Room Comfort Simulator (Target 22.0 to 25.0 C)</div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
         <input type="file" id="load-csv-input" accept=".csv,.txt" style="display:none" onchange="handleLoadCsv(event)">
-        <button class="btn" onclick="document.getElementById('load-csv-input').click()">Upload 48-Interval Load CSV</button>
+        <button class="btn" onclick="document.getElementById('load-csv-input').click()">Upload 24-Hour Load CSV</button>
         <button class="btn" id="btn-reset-load" style="display:none;" onclick="resetDefaultLoad()">Reset Built-in Profile</button>
-        <button class="btn" id="sim-base" onclick="setSimMode('baseline')">Baseline (09:00 3-Chiller Spike)</button>
-        <button class="btn btn-danger" id="sim-gpt" onclick="setSimMode('gpt')">GPT-6.3-Astra (08:30 Off-Peak Spike)</button>
+        <button class="btn" id="sim-base" onclick="setSimMode('baseline')">Baseline (09:00 All-At-Once Spike)</button>
+        <button class="btn btn-danger" id="sim-gpt" onclick="setSimMode('gpt')">General AI Mistake (08:30 Off-Peak Penalty)</button>
         <button class="btn btn-green active" id="sim-gl" onclick="setSimMode('greenledger')">GreenLedger Staggered Pre-Cooling</button>
       </div>
     </div>
@@ -186,10 +186,10 @@
       <div class="kpi-row">
         <div class="kpi"><div class="k">On-Peak Max Demand</div><div class="v" id="s-pk">0 kVA</div></div>
         <div class="kpi"><div class="k">Off-Peak Max Demand</div><div class="v" id="s-off">0 kVA</div></div>
-        <div class="kpi"><div class="k">Off-Peak Excess Penalty</div><div class="v" id="s-offpen">HK$0.00/mo</div></div>
-        <div class="kpi"><div class="k">Demand Charge Cut</div><div class="v" id="s-cut">0.00%</div></div>
-        <div class="kpi"><div class="k">Indoor Temp Band (Occ)</div><div class="v" id="s-temp">23.5 C</div></div>
-        <div class="kpi"><div class="k">Comfort Violation</div><div class="v" id="s-viol">0.00 C-h</div></div>
+        <div class="kpi"><div class="k">Off-Peak Penalty</div><div class="v" id="s-offpen">HK$0.00/mo</div></div>
+        <div class="kpi"><div class="k">Peak Demand Cut</div><div class="v" id="s-cut">0.00%</div></div>
+        <div class="kpi"><div class="k">Office Temp Range</div><div class="v" id="s-temp">23.5 C</div></div>
+        <div class="kpi"><div class="k">Comfort Breach</div><div class="v" id="s-viol">0.00 C-h</div></div>
       </div>
       <div class="chart-box" id="sim-chart"></div>
       <div id="sim-callout"></div>
@@ -199,36 +199,36 @@
   <!-- MODULE 2: EXACT 2026 CLP BULK / CLP LPT / HKE MD TARIFF & SCOPE 2 CALCULATOR -->
   <div class="section">
     <div class="sec-head">
-      <div class="sec-title">2. Exact 2026 HK Tariff &amp; Scope 2 Calculator (CLP Bulk / CLP LPT / HK Electric MD)</div>
+      <div class="sec-title">2. Exact 2026 Hong Kong Electricity Bill &amp; Carbon Calculator</div>
       <div style="display:flex;gap:6px;flex-wrap:wrap;">
-        <button class="btn" onclick="loadTariffPreset('bulk_hlfr')">Preset: CLP Bulk + HLFR</button>
-        <button class="btn" onclick="loadTariffPreset('lpt_shortfall')">Preset: CLP LPT Shortfall Trap</button>
-        <button class="btn" onclick="loadTariffPreset('hke_nov')">Preset: HKE MD (Nov 55.1c FCC)</button>
+        <button class="btn" onclick="loadTariffPreset('bulk_hlfr')">Sample: CLP Bulk + Steady-Use Rebate</button>
+        <button class="btn" onclick="loadTariffPreset('lpt_shortfall')">Sample: CLP Large Power Shortfall Trap</button>
+        <button class="btn" onclick="loadTariffPreset('hke_nov')">Sample: HK Electric Max Demand</button>
       </div>
     </div>
     <div class="sec-body">
       <div class="form-grid">
         <div class="field">
-          <label>2026 Tariff Schedule</label>
+          <label>2026 Hong Kong Tariff Plan</label>
           <select id="t-tariff" onchange="calcTariff()">
             <option value="CLP_Bulk">CLP Power Bulk (HK$74.9 / $71.9 kVA)</option>
-            <option value="CLP_LPT">CLP Power LPT (HK$131.3 / $126.3 kVA)</option>
-            <option value="HKE_MD_LV">HK Electric MD LV (HK$48.3 / $47.3 kVA)</option>
+            <option value="CLP_LPT">CLP Power Large Power (HK$131.3 / $126.3 kVA)</option>
+            <option value="HKE_MD_LV">HK Electric Max Demand (HK$48.3 / $47.3 kVA)</option>
           </select>
         </div>
         <div class="field"><label>On-Peak Max kVA</label><input type="number" id="t-pk-kva" value="600" min="0" step="10" oninput="calcTariff()"></div>
         <div class="field"><label>Off-Peak Max kVA</label><input type="number" id="t-off-kva" value="490" min="0" step="10" oninput="calcTariff()"></div>
         <div class="field"><label>On-Peak Energy (kWh)</label><input type="number" id="t-pk-kwh" value="205000" min="0" step="1000" oninput="calcTariff()"></div>
         <div class="field"><label>Off-Peak Energy (kWh)</label><input type="number" id="t-off-kwh" value="125000" min="0" step="1000" oninput="calcTariff()"></div>
-        <div class="field"><label>FCA / FCC (cents/kWh)</label><input type="number" id="t-fuel" value="48.5" min="0" step="0.1" oninput="calcTariff()"></div>
+        <div class="field"><label>Fuel Charge (cents/kWh)</label><input type="number" id="t-fuel" value="48.5" min="0" step="0.1" oninput="calcTariff()"></div>
       </div>
       <div class="kpi-row">
         <div class="kpi"><div class="k">Exact Monthly Bill</div><div class="v" id="tb-total">HK$0.00</div></div>
-        <div class="kpi"><div class="k">Demand Charge (incl. Penalty)</div><div class="v" id="tb-dem">HK$0.00</div></div>
-        <div class="kpi"><div class="k">Energy + Fuel (FCA/FCC)</div><div class="v" id="tb-eng">HK$0.00</div></div>
-        <div class="kpi"><div class="k">HLFR Credit (&gt;500/600 u/kVA)</div><div class="v pass" id="tb-hlfr">-HK$0.00</div></div>
-        <div class="kpi"><div class="k">Load Factor (Units / kVA)</div><div class="v" id="tb-ukva">0.0 u/kVA</div></div>
-        <div class="kpi"><div class="k">Scope 2 Emissions (Locked 2025)</div><div class="v" id="tb-co2">0.00 tCO2e</div></div>
+        <div class="kpi"><div class="k">Peak Demand Fee</div><div class="v" id="tb-dem">HK$0.00</div></div>
+        <div class="kpi"><div class="k">Energy + Fuel Charge</div><div class="v" id="tb-eng">HK$0.00</div></div>
+        <div class="kpi"><div class="k">Steady-Use Rebate</div><div class="v pass" id="tb-hlfr">-HK$0.00</div></div>
+        <div class="kpi"><div class="k">Usage Efficiency</div><div class="v" id="tb-ukva">0.0 u/kVA</div></div>
+        <div class="kpi"><div class="k">Grid Carbon Emissions</div><div class="v" id="tb-co2">0.00 tCO2e</div></div>
       </div>
       <div id="tb-alert"></div>
     </div>
@@ -238,33 +238,33 @@
   <div class="grid-2">
     <div class="section">
       <div class="sec-head">
-        <div class="sec-title">3A. Power-Factor Capacitor Bank Payback (PF 0.84 -&gt; 0.95)</div>
+        <div class="sec-title">3A. Power-Factor Capacitor Payback (0.84 to 0.95)</div>
       </div>
       <div class="sec-body">
         <div class="form-grid" style="grid-template-columns:1fr 1fr 1fr;">
           <div class="field"><label>Peak Real Power (kW)</label><input type="number" id="pf-kw" value="609.14" min="0" step="1" oninput="calcPF()"></div>
-          <div class="field"><label>Initial PF</label><input type="number" id="pf-0" value="0.84" step="0.01" min="0.5" max="0.98" oninput="calcPF()"></div>
-          <div class="field"><label>Target PF</label><input type="number" id="pf-1" value="0.95" step="0.01" min="0.85" max="0.99" oninput="calcPF()"></div>
+          <div class="field"><label>Current Power Factor</label><input type="number" id="pf-0" value="0.84" step="0.01" min="0.5" max="0.98" oninput="calcPF()"></div>
+          <div class="field"><label>Target Power Factor</label><input type="number" id="pf-1" value="0.95" step="0.01" min="0.85" max="0.99" oninput="calcPF()"></div>
         </div>
         <div class="kpi-row" style="grid-template-columns:1fr 1fr;">
-          <div class="kpi"><div class="k">Required Capacitor Bank</div><div class="v" id="pf-kvar">193.25 kVAr</div></div>
-          <div class="kpi"><div class="k">Installed CapEx (@ HK$450/kVAr)</div><div class="v" id="pf-capex">HK$86,962.92</div></div>
-          <div class="kpi"><div class="k">Monthly Demand Saving</div><div class="v pass" id="pf-save">HK$6,063.60/mo</div></div>
-          <div class="kpi"><div class="k">Simple Payback Period</div><div class="v pass" id="pf-payback">14.34 months</div></div>
+          <div class="kpi"><div class="k">Capacitor Size Needed</div><div class="v" id="pf-kvar">193.25 kVAr</div></div>
+          <div class="kpi"><div class="k">Installed Cost</div><div class="v" id="pf-capex">HK$86,962.92</div></div>
+          <div class="kpi"><div class="k">Monthly Bill Saving</div><div class="v pass" id="pf-save">HK$6,063.60/mo</div></div>
+          <div class="kpi"><div class="k">Payback Time</div><div class="v pass" id="pf-payback">14.34 months</div></div>
         </div>
       </div>
     </div>
 
     <div class="section">
       <div class="sec-head">
-        <div class="sec-title">3B. Live CLP LPT (&lt; 3,000 kVA Shortfall) vs. CLP Bulk Switch Detector</div>
+        <div class="sec-title">3B. CLP Tariff-Switch Savings Detector</div>
       </div>
       <div class="sec-body">
         <div class="kpi-row" style="grid-template-columns:1fr 1fr;">
-          <div class="kpi"><div class="k">Measured On-Peak Demand</div><div class="v" id="sw-pk">2,587.18 kVA</div></div>
-          <div class="kpi"><div class="k">LPT 3,000 kVA Shortfall Penalty</div><div class="v fail" id="sw-pen">HK$0.00/mo</div></div>
-          <div class="kpi"><div class="k">Bill on CLP LPT (Live Engine)</div><div class="v fail" id="sw-lpt">HK$0.00/mo</div></div>
-          <div class="kpi"><div class="k">Bill on CLP Bulk (Live Engine)</div><div class="v pass" id="sw-bulk">HK$0.00/mo</div></div>
+          <div class="kpi"><div class="k">Measured Peak Demand</div><div class="v" id="sw-pk">2,587.18 kVA</div></div>
+          <div class="kpi"><div class="k">Under-3,000 kVA Penalty</div><div class="v fail" id="sw-pen">HK$0.00/mo</div></div>
+          <div class="kpi"><div class="k">Bill on Large Power Plan</div><div class="v fail" id="sw-lpt">HK$0.00/mo</div></div>
+          <div class="kpi"><div class="k">Bill on Bulk Plan</div><div class="v pass" id="sw-bulk">HK$0.00/mo</div></div>
         </div>
         <div class="callout callout-green" id="sw-callout"></div>
       </div>
@@ -274,14 +274,14 @@
   <!-- MODULE 4: LIVE WEBCRYPTO SHA-256 HASH-CHAINED HKEX PART D / EMSD EAC 2024 CERTIFICATE -->
   <div class="section">
     <div class="sec-head">
-      <div class="sec-title">4. Live WebCrypto SHA-256 Hash-Chained HKEX Part D / EMSD EAC 2024 Audit Certificate</div>
+      <div class="sec-title">4. Tamper-Proof Digital Fingerprint for Hong Kong Carbon Reports</div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <button class="btn btn-danger" onclick="tamperChain()">Tamper 1 Number -&gt; Instant Hash Failure</button>
-        <button class="btn btn-green" onclick="restoreChain()">Restore Verified Clean Chain</button>
+        <button class="btn btn-danger" onclick="tamperChain()">Change 1 Digit to Test Tamper Alert</button>
+        <button class="btn btn-green" onclick="restoreChain()">Restore Verified Report</button>
       </div>
     </div>
     <div class="sec-body">
-      <div id="chain-banner" class="callout callout-green" style="margin-top:0;margin-bottom:14px;">Verifying WebCrypto SHA-256 chain...</div>
+      <div id="chain-banner" class="callout callout-green" style="margin-top:0;margin-bottom:14px;">Verifying digital fingerprint...</div>
       <div id="chain-nodes"></div>
     </div>
   </div>
