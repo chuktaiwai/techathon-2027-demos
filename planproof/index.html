@@ -1400,8 +1400,8 @@ function renderSvg(res) {
     let ty = cy - sw * 4.5;
     let anchor = "middle";
     if (label === "START_ORIGIN" || label === "DEAD_END_0") {
-      tx = cx + sw * 4.2;
-      ty = cy - sw * 4.8;
+      tx = cx - sw * 1.5;
+      ty = cy - Math.max(sw * 15.0, 1220);
       anchor = "start";
     } else if (label === "CHOICE_NODE") {
       ty = cy + sw * 8.2;
