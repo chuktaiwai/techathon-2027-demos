@@ -11,16 +11,16 @@
 
   const PRODUCT_META = {
     planproof: {
-      name: "PlanProof HK SME Pro",
-      price: "HK$1,800.00/mo",
+      name: "PlanProof HK (Solo AP HK$299/mo | SME Studio HK$899/mo)",
+      price: "HK$299/mo (Solo AP / Designer) | HK$899/mo (SME Studio, up to 5 seats)",
       accept: ".dxf",
       fileLabel: "Upload .dxf to Live Cloud Checker",
       defaultPreset: "V10",
-      defaultLabel: "Subdivided Flat Column Trap (7.87 m2 < 8.00 m2 Limit)",
+      defaultLabel: "Subdivided Flat Bay-Window & UBW Trap (7.87 m2 < 8.00 m2 Limit)",
     },
     rosterproof: {
-      name: "RosterProof HK Pro",
-      price: "HK$1,200.00/mo",
+      name: "RosterProof HK SME (HK$399/mo)",
+      price: "HK$399.00/mo",
       accept: ".csv",
       fileLabel: "Upload Staff .csv to Live Cloud Planner",
       defaultPreset: "HK_FB_07",
@@ -36,7 +36,7 @@
     },
     hub: {
       name: "HK Techathon+ 2027 Cloud Suite",
-      price: "HK$1,200 - HK$2,000/mo",
+      price: "HK$299 - HK$2,000/mo",
     },
   };
 
@@ -440,8 +440,9 @@
       <p style="font-size:12.5px;color:#475569;margin-bottom:10px;">Simulates a test checkout on our Cloud Demo Server and upgrades your account to <strong>Test Pro Mode</strong> with unlimited runs.</p>
       <label style="display:block;font-size:12px;font-weight:700;margin-bottom:4px;">Select Product Subscription:</label>
       <select class="cb-input" id="cb-up-prod">
-        <option value="planproof" ${defaultProd === "planproof" ? "selected" : ""}>PlanProof HK SME Pro: HK$1,800.00/mo</option>
-        <option value="rosterproof" ${defaultProd === "rosterproof" ? "selected" : ""}>RosterProof HK Pro: HK$1,200.00/mo</option>
+        <option value="planproof" ${defaultProd === "planproof" ? "selected" : ""}>PlanProof HK Solo AP / Designer: HK$299.00/mo</option>
+        <option value="planproof_studio">PlanProof HK SME Studio (up to 5 seats): HK$899.00/mo</option>
+        <option value="rosterproof" ${defaultProd === "rosterproof" ? "selected" : ""}>RosterProof HK SME (HK$399/mo): HK$399.00/mo</option>
         <option value="greenledger" ${defaultProd === "greenledger" ? "selected" : ""}>GreenLedger HK Pro (HK$24,000/yr): HK$2,000.00/mo</option>
       </select>
       <div id="cb-up-msg" style="font-size:12px;color:#0f172a;margin-bottom:10px;background:#f8fafc;padding:8px;border-radius:6px;">Ready to simulate Test Mode checkout.</div>

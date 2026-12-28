@@ -162,7 +162,8 @@
   <div class="header-row">
     <div>
       <h1>GreenLedger HK: Building Electricity &amp; Carbon Saver</h1>
-      <div class="sub">Cuts commercial peak power bills with staggered air-conditioning schedules, calculates exact 2026 CLP and HK Electric tariffs, checks tariff-switch savings, and locks carbon reports with a tamper-proof fingerprint.</div>
+      <div class="sub">Cuts commercial peak power bills with staggered air-conditioning schedules, calculates exact 2026 CLP and HK Electric tariffs, checks tariff-switch savings, and generates a Post-Export SHA-256 Audit Fingerprint (Detects Post-Calculation Edits; Pair With Original CLP/HKE Bills for HKEX/EMSD Audit).</div>
+      <div style="display:inline-block;margin-top:6px;padding:4px 10px;border-radius:8px;background:var(--accent-soft);color:var(--accent);border:1px solid #7dd3fc;font-size:12.5px;font-weight:800;">GreenLedger HK Enterprise: HK$2,000.00/mo (HK$24,000/yr) | Backup / Enterprise Track</div>
     </div>
     <div style="font-size:12px;font-weight:700;color:var(--green);background:var(--green-soft);padding:6px 12px;border-radius:8px;">
       Official Grid Carbon Rates: CLP Power 0.34 | HK Electric 0.59 kg CO2 per kWh
@@ -221,6 +222,7 @@
         <div class="field"><label>On-Peak Energy (kWh)</label><input type="number" id="t-pk-kwh" value="205000" min="0" step="1000" oninput="calcTariff()"></div>
         <div class="field"><label>Off-Peak Energy (kWh)</label><input type="number" id="t-off-kwh" value="125000" min="0" step="1000" oninput="calcTariff()"></div>
         <div class="field"><label>Fuel Charge (cents/kWh)</label><input type="number" id="t-fuel" value="48.5" min="0" step="0.1" oninput="calcTariff()"></div>
+        <div class="field"><label>Prior Summer Peak kVA (LPT 50% Ratchet, opt.)</label><input type="number" id="t-summer-kva" value="0" min="0" step="50" oninput="calcTariff()"></div>
       </div>
       <div class="kpi-row">
         <div class="kpi"><div class="k">Exact Monthly Bill</div><div class="v" id="tb-total">HK$0.00</div></div>
@@ -271,17 +273,17 @@
     </div>
   </div>
 
-  <!-- MODULE 4: LIVE WEBCRYPTO SHA-256 HASH-CHAINED HKEX PART D / EMSD EAC 2024 CERTIFICATE -->
+  <!-- MODULE 4: POST-EXPORT SHA-256 AUDIT FINGERPRINT (HKEX PART D / EMSD EAC 2024) -->
   <div class="section">
     <div class="sec-head">
-      <div class="sec-title">4. Tamper-Proof Digital Seal for Hong Kong Carbon Reports</div>
+      <div class="sec-title">4. Post-Export SHA-256 Audit Fingerprint (Detects Post-Calculation Edits; Pair With Original CLP/HKE Bills for HKEX/EMSD Audit)</div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <button class="btn btn-danger" onclick="tamperChain()">Change 1 Digit to Test Tamper Alert</button>
-        <button class="btn btn-green" onclick="restoreChain()">Restore Verified Report</button>
+        <button class="btn btn-danger" onclick="tamperChain()">Change 1 Digit to Test Post-Export Edit Alert</button>
+        <button class="btn btn-green" onclick="restoreChain()">Restore Verified Export</button>
       </div>
     </div>
     <div class="sec-body">
-      <div id="chain-banner" class="callout callout-green" style="margin-top:0;margin-bottom:14px;">Verifying tamper-proof digital seal...</div>
+      <div id="chain-banner" class="callout callout-green" style="margin-top:0;margin-bottom:14px;">Verifying Post-Export SHA-256 Audit Fingerprint...</div>
       <div id="chain-nodes"></div>
     </div>
   </div>
@@ -430,8 +432,8 @@ function setSimMode(m) {
   svg += `<polyline points="${curPts}" fill="none" stroke="${col}" stroke-width="3"/>`;
   const tmpPts = curR.temps.map((t, i) => `${xAt(i)},${yTmp(t)}`).join(" ");
   svg += `<polyline points="${tmpPts}" fill="none" stroke="#f59e0b" stroke-width="2"/>`;
-  svg += `<text x="${W - padR + 6}" y="${yTmp(25) + 4}" fill="#f59e0b" font-size="10">25.0 C</text>`;
-  svg += `<text x="${W - padR + 6}" y="${yTmp(22) + 4}" fill="#f59e0b" font-size="10">22.0 C</text>`;
+  svg += `<text x="${W - padR + 8}" y="${yTmp(25) + 4}" fill="#f59e0b" font-size="10">25.0 °C </text>`;
+  svg += `<text x="${W - padR + 8}" y="${yTmp(22) + 4}" fill="#f59e0b" font-size="10"> 22.0 °C</text>`;
   for (let h = 0; h <= 24; h += 3) {
     const idx = Math.min(47, h * 2);
     svg += `<text x="${xAt(idx)}" y="${H - 10}" fill="#94a3b8" font-size="10" text-anchor="middle">${String(h).padStart(2,"0")}:00</text>`;
@@ -576,7 +578,7 @@ function resetDefaultLoad() {
 // =============================================================================
 const VALID_TARIFFS = new Set(["CLP_Bulk", "CLP_LPT", "HKE_MD", "HKE_MD_LV"]);
 
-function computeTariffExact(t, rawPkKva, rawOffKva, rawPkKwh, rawOffKwh, rawFuelC) {
+function computeTariffExact(t, rawPkKva, rawOffKva, rawPkKwh, rawOffKwh, rawFuelC, rawPrevSummerKva = 0) {
   if (!VALID_TARIFFS.has(t)) {
     throw new Error(`Unknown tariff key "${t}". Allowed values: CLP_Bulk, CLP_LPT, HKE_MD, HKE_MD_LV.`);
   }
@@ -585,6 +587,7 @@ function computeTariffExact(t, rawPkKva, rawOffKva, rawPkKwh, rawOffKwh, rawFuel
   const pkKwh = safeNonNeg(rawPkKwh, 0);
   const offKwh = safeNonNeg(rawOffKwh, 0);
   const fuelC = safeNonNeg(rawFuelC, 0);
+  const prevSummerKva = safeNonNeg(rawPrevSummerKva, 0);
   const totKwh = pkKwh + offKwh;
 
   let dem = 0, eng = 0, hlfr = 0, fuel = 0, ukva = 0, co2Kg = 0, shortKva = 0, shortPen = 0, dOffEx = 0;
@@ -602,12 +605,13 @@ function computeTariffExact(t, rawPkKva, rawOffKva, rawPkKwh, rawOffKwh, rawFuel
     fuel = (totKwh * fuelC) / 100;
     co2Kg = totKwh * 0.34;
   } else if (t === "CLP_LPT") {
-    const dPk = pkKva;
-    shortKva = Math.max(0, 3000 - dPk);
+    const ratchetFloor = 0.5 * prevSummerKva;
+    const dPk = Math.max(pkKva, ratchetFloor);
+    shortKva = Math.max(0, 3000 - Math.max(dPk, offKva));
     shortPen = shortKva * 131.3;
     dOffEx = Math.max(0, offKva - dPk);
     dem = Math.min(dPk, 5000) * 131.3 + Math.max(0, dPk - 5000) * 126.3 + shortPen + dOffEx * 33.9;
-    const tier1 = 200 * Math.max(dPk, 3000);
+    const tier1 = 200 * dPk;
     eng = (Math.min(pkKwh, tier1) * 65.7 + Math.max(0, pkKwh - tier1) * 63.7 + offKwh * 55.9) / 100;
     const dMax = Math.max(dPk, offKva);
     ukva = dMax > 0 ? totKwh / dMax : 0;
@@ -628,7 +632,7 @@ function computeTariffExact(t, rawPkKva, rawOffKva, rawPkKwh, rawOffKwh, rawFuel
 
   const total = Math.max(0, dem + eng + fuel - hlfr);
   return {
-    tariff: t, pkKva, offKva, pkKwh, offKwh, totKwh, fuelC,
+    tariff: t, pkKva, offKva, pkKwh, offKwh, totKwh, fuelC, prevSummerKva,
     dem, eng, fuel, hlfr, ukva, co2Kg, co2Tonnes: co2Kg / 1000,
     shortKva, shortPen, dOffEx, total
   };
@@ -638,13 +642,15 @@ let lastTariffOut = null;
 
 function calcTariff() {
   const t = document.getElementById("t-tariff").value;
+  const summerEl = document.getElementById("t-summer-kva");
   const r = computeTariffExact(
     t,
     document.getElementById("t-pk-kva").value,
     document.getElementById("t-off-kva").value,
     document.getElementById("t-pk-kwh").value,
     document.getElementById("t-off-kwh").value,
-    document.getElementById("t-fuel").value
+    document.getElementById("t-fuel").value,
+    summerEl ? summerEl.value : 0
   );
   lastTariffOut = r;
 
@@ -680,7 +686,7 @@ function calcTariff() {
     }
   }
 
-  // Keep Module 4 tamper-proof seal live-synced to Module 2's ledger output
+  // Keep Module 4 Post-Export SHA-256 Audit Fingerprint live-synced to Module 2's ledger output
   syncChainFromLedger(r);
 }
 
@@ -766,7 +772,7 @@ function renderSwitchDetector() {
 }
 
 // =============================================================================
-// 4. TAMPER-PROOF DIGITAL SEAL (5-LINK CHAIN SYNCED TO MODULE 2)
+// 4. POST-EXPORT SHA-256 AUDIT FINGERPRINT (5-LINK CHAIN SYNCED TO MODULE 2)
 // =============================================================================
 async function sha256Hex(str) {
   const buf = new TextEncoder().encode(str);
@@ -804,7 +810,7 @@ async function buildChain(data) {
     { key: "checksum", label: "Link 2: Meter Total Check", payload: data.checksum, hash: n1 },
     { key: "factors", label: "Link 3: Locked 2025 Carbon Rate & 2026 Tariff Table", payload: data.factors, hash: n2 },
     { key: "solver", label: "Link 4: Exact Electricity Bill Calculation Record", payload: data.solver, hash: n3 },
-    { key: "export", label: "Link 5: Hong Kong Stock Exchange ESG & Building Energy Audit Seal", payload: data.export, hash: n4 }
+    { key: "export", label: "Link 5: Post-Export SHA-256 Audit Fingerprint (HKEX Part D / EMSD EAC 2024)", payload: data.export, hash: n4 }
   ];
 }
 
@@ -822,10 +828,10 @@ async function renderChain(data, tamperedNote, commitNewRoot = false) {
   const banner = document.getElementById("chain-banner");
   if (match) {
     banner.className = "callout callout-green";
-    banner.innerHTML = `<strong>TAMPER-PROOF SEAL VERIFIED (${elapsed.toFixed(2)} ms):</strong> Digital seal matches the locked Hong Kong carbon report for the active electricity bill calculation. Zero tampering across all 5 links.`;
+    banner.innerHTML = `<strong>POST-EXPORT SHA-256 AUDIT FINGERPRINT VERIFIED (${elapsed.toFixed(2)} ms):</strong> SHA-256 fingerprint matches the exported calculation record across all 5 links. Detects post-calculation edits; pair with original CLP/HKE bills for HKEX/EMSD audit.`;
   } else {
     banner.className = "callout callout-red";
-    banner.innerHTML = `<strong>TAMPER ALERT: SEAL BROKEN (${elapsed.toFixed(2)} ms):</strong> ${tamperedNote}<br>Expected Seal: <span class="mono">${committedRoot}</span><br>Computed Seal: <span class="mono">${nodes[4].hash}</span>`;
+    banner.innerHTML = `<strong>POST-EXPORT EDIT ALERT (${elapsed.toFixed(2)} ms):</strong> ${tamperedNote}<br>Expected Fingerprint: <span class="mono">${committedRoot}</span><br>Computed Fingerprint: <span class="mono">${nodes[4].hash}</span>`;
   }
   document.getElementById("chain-nodes").innerHTML = nodes.map((n, idx) => {
     const ok = n.hash === committedNodes[idx];
@@ -834,13 +840,13 @@ async function renderChain(data, tamperedNote, commitNewRoot = false) {
         <div style="flex:1;">
           <div style="font-weight:800;">${n.label}</div>
           <div class="mono" style="color:var(--muted);margin-top:2px;">Record: ${n.payload}</div>
-          <div class="mono" style="margin-top:2px;">Digital Seal: <strong>${n.hash}</strong></div>
+          <div class="mono" style="margin-top:2px;">SHA-256 Audit Fingerprint: <strong>${n.hash}</strong></div>
         </div>
-        <strong class="${ok ? 'pass' : 'fail'}">${ok ? 'VALID' : 'BROKEN'}</strong>
+        <strong class="${ok ? 'pass' : 'fail'}">${ok ? 'VALID' : 'MODIFIED'}</strong>
       </div>
     `;
   }).join("");
-  document.getElementById("perf-badge").textContent = `Tamper-Proof Digital Seal verified in ${elapsed.toFixed(2)} ms`;
+  document.getElementById("perf-badge").textContent = `Post-Export SHA-256 Audit Fingerprint verified in ${elapsed.toFixed(2)} ms`;
 }
 
 function tamperChain() {
@@ -848,7 +854,7 @@ function tamperChain() {
   const mutated = Object.assign({}, cleanChainData, {
     raw: cleanChainData.raw.replace(/tot_kwh=(\d+)\.(\d{3})(\d)/, (_, a, b, c) => `tot_kwh=${a}.${b}${(parseInt(c, 10) + 1) % 10}`)
   });
-  renderChain(mutated, "1-digit edit in Link 1 meter total (+0.0001 kWh) broke the tamper-proof seal across Links 1 through 5.");
+  renderChain(mutated, "1-digit post-export edit in Link 1 meter total (+0.0001 kWh) invalidated the SHA-256 Audit Fingerprint across Links 1 through 5.");
 }
 
 function restoreChain() {
