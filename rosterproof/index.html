@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>RosterProof HK | 28-Day Cap. 57 &amp; EAO 2025 (468) Shift Optimizer</title>
+<title>RosterProof HK | Hong Kong 28-Day Staff Shift Planner</title>
 <style>
   :root {
     --bg: #ffffff;
@@ -190,8 +190,8 @@
   <div>
     <a href="../">&larr; Demo Hub</a>
     <span style="margin:0 10px;color:#64748b;">|</span>
-    <span class="pill">LOCAL HEURISTIC + EXACT 8-RULE VERIFIER</span>
-    <span style="margin-left:8px;">Zero staff payroll data leaves your computer. Fast Local Heuristic + Exact 8-Rule Deterministic Verifier (Cap. 57 + EAO 2025 468).</span>
+    <span class="pill">LOCAL SHIFT PLANNER + 8 LEGAL CHECKS</span>
+    <span style="margin-left:8px;">Your staff payroll data stays on your computer. Instant 28-day shift scheduling and Hong Kong labor-law verification.</span>
   </div>
   <div id="perf-badge" style="font-family:ui-monospace,monospace;font-size:12px;color:#a7f3d0;">Ready</div>
 </div>
@@ -199,51 +199,51 @@
 <div class="wrap">
   <div class="header-row">
     <div>
-      <h1>RosterProof HK: 28-Day Statutory Shift Optimizer</h1>
-      <div class="sub">Enforces Employment Ordinance (Cap. 57) rest days, EAO 2025 468 rolling 4-week casual hour cap (&lt;= 67h with 3-week carry-in), zero clopening, and senior key-holders.</div>
+      <h1>RosterProof HK: Hong Kong Staff Shift Planner</h1>
+      <div class="sub">Builds 28-day shift schedules that guarantee weekly rest days, keep part-time staff under 68 hours across any 4 straight weeks, block night-to-morning back-to-back shifts, and keep senior key-holders on duty.</div>
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;">
       <input type="file" id="csv-input" accept=".csv,.txt" style="display:none" onchange="handleCsvUpload(event)">
-      <button class="btn" onclick="document.getElementById('csv-input').click()">Upload Roster / Staff CSV</button>
-      <button class="btn" id="btn-audit-csv" style="display:none;" onclick="auditUploadedRoster()">Audit Uploaded Roster</button>
-      <button class="btn" id="btn-opt-csv" style="display:none;" onclick="optimizeCurrentStaff()">Optimize Current Staff</button>
+      <button class="btn" onclick="document.getElementById('csv-input').click()">Upload Staff CSV</button>
+      <button class="btn" id="btn-audit-csv" style="display:none;" onclick="auditUploadedRoster()">Check Uploaded Roster</button>
+      <button class="btn" id="btn-opt-csv" style="display:none;" onclick="optimizeCurrentStaff()">Auto-Build Schedule</button>
       <button class="btn" onclick="exportCsv()">Download Roster CSV</button>
-      <button class="btn btn-primary" onclick="copyWhatsAppCert()">Copy WhatsApp Compliance Certificate</button>
+      <button class="btn btn-primary" onclick="copyWhatsAppCert()">Copy WhatsApp Summary</button>
     </div>
   </div>
 
   <div class="controls-bar">
-    <span style="font-size:12px;font-weight:800;color:var(--muted);text-transform:uppercase;">HK SME Presets:</span>
-    <button class="btn active" id="pre-HK_FB_07" onclick="loadPreset('HK_FB_07')">HK_FB_07: 14-Staff Dim Sum House (468 Trap)</button>
-    <button class="btn" id="pre-HK_FB_01" onclick="loadPreset('HK_FB_01')">HK_FB_01: 10-Staff Cha Chaan Teng</button>
-    <button class="btn" id="pre-HK_HSP_06" onclick="loadPreset('HK_HSP_06')">HK_HSP_06: 12-Staff Boutique Hotel</button>
-    <button class="btn" id="pre-HK_INF_04" onclick="loadPreset('HK_INF_04')">Impossible Leave Conflict (Infeasibility Test)</button>
+    <span style="font-size:12px;font-weight:800;color:var(--muted);text-transform:uppercase;">Sample Teams:</span>
+    <button class="btn active" id="pre-HK_FB_07" onclick="loadPreset('HK_FB_07')">14-Staff Dim Sum Shop (68h Trap)</button>
+    <button class="btn" id="pre-HK_FB_01" onclick="loadPreset('HK_FB_01')">10-Staff Local Cafe</button>
+    <button class="btn" id="pre-HK_HSP_06" onclick="loadPreset('HK_HSP_06')">12-Staff Boutique Hotel</button>
+    <button class="btn" id="pre-HK_INF_04" onclick="loadPreset('HK_INF_04')">Impossible Leave Conflict Test</button>
   </div>
 
   <div class="controls-bar">
-    <span style="font-size:12px;font-weight:800;color:var(--muted);text-transform:uppercase;">Mode Toggle:</span>
-    <button class="btn btn-green active" id="mode-rp" onclick="setMode('rosterproof')">RosterProof (Browser Heuristic - Feasible, 0 Violations)</button>
-    <button class="btn btn-danger" id="mode-gpt" onclick="setMode('gpt')">Simulated LLM Failure Pattern (Violations in Red)</button>
-    <span style="font-size:12px;color:var(--muted);margin-left:8px;">Tip: Click any cell in the 28-day grid below to manually edit shifts and watch all 8 statutory checks re-verify live.</span>
+    <span style="font-size:12px;font-weight:800;color:var(--muted);text-transform:uppercase;">View Mode:</span>
+    <button class="btn btn-green active" id="mode-rp" onclick="setMode('rosterproof')">RosterProof Schedule (0 Legal Breaches)</button>
+    <button class="btn btn-danger" id="mode-gpt" onclick="setMode('gpt')">Typical AI Mistake Pattern (Breaches in Red)</button>
+    <span style="font-size:12px;color:var(--muted);margin-left:8px;">Tip: Click any shift cell below to edit manually and watch all 8 legal checks update live.</span>
   </div>
 
   <div class="infeas-box" id="infeas-box">
-    <h3 style="color:var(--red);margin-bottom:6px;">Mathematical Infeasibility Proven (Zero Valid Roster Exists Under Current Leave Rules)</h3>
+    <h3 style="color:var(--red);margin-bottom:6px;">No Valid Schedule Exists Under Current Leave Requests</h3>
     <div id="infeas-detail" style="font-size:13.5px;"></div>
   </div>
 
   <div class="kpi-row">
-    <div class="kpi-card"><div class="k">Statutory Verdict</div><div class="v" id="k-verdict">PASS</div></div>
-    <div class="kpi-card"><div class="k">Hard Violations (8 Rules)</div><div class="v" id="k-viol">0</div></div>
-    <div class="kpi-card"><div class="k">28-Day Total Wage Cost</div><div class="v" id="k-wage">HK$0</div></div>
-    <div class="kpi-card"><div class="k">Max Casual 4-Wk Sum</div><div class="v" id="k-468">0h / 67h</div></div>
-    <div class="kpi-card"><div class="k">Local Solve + Verify</div><div class="v" id="k-ms">0 ms</div></div>
+    <div class="kpi-card"><div class="k">Legal Status</div><div class="v" id="k-verdict">PASS</div></div>
+    <div class="kpi-card"><div class="k">Rule Breaches (8 Rules)</div><div class="v" id="k-viol">0</div></div>
+    <div class="kpi-card"><div class="k">28-Day Total Wages</div><div class="v" id="k-wage">HK$0</div></div>
+    <div class="kpi-card"><div class="k">Max Part-Time 4-Wk Hours</div><div class="v" id="k-468">0h / 67h</div></div>
+    <div class="kpi-card"><div class="k">Local Check Speed</div><div class="v" id="k-ms">0 ms</div></div>
   </div>
 
   <div class="grid-panel">
     <div class="panel-head">
-      <div class="panel-title" id="grid-title">28-Day Interactive Shift Roster</div>
-      <div style="font-size:12px;color:var(--muted);">AM = Morning | PM = Evening | X = Leave Blackout | Red Outline = Statutory Breach</div>
+      <div class="panel-title" id="grid-title">28-Day Interactive Shift Schedule</div>
+      <div style="font-size:12px;color:var(--muted);">AM = Morning | PM = Evening | X = Leave Day | Red Outline = Legal Breach</div>
     </div>
     <div class="table-scroll">
       <table class="roster" id="roster-table"></table>
@@ -253,7 +253,7 @@
   <div class="two-col">
     <div class="grid-panel">
       <div class="panel-head">
-        <div class="panel-title">8 Hard Statutory Constraint Diagnostics</div>
+        <div class="panel-title">8 Hong Kong Labor-Law Checks</div>
         <div style="font-size:12px;color:var(--muted);" id="diag-summary">All 8 checks live</div>
       </div>
       <div class="chk-list" id="chk-list"></div>
@@ -261,7 +261,7 @@
 
     <div class="grid-panel">
       <div class="panel-head">
-        <div class="panel-title">WhatsApp Compliance Certificate &amp; 468 Audit Trail</div>
+        <div class="panel-title">WhatsApp Compliance Summary</div>
         <button class="btn" style="padding:4px 10px;font-size:12px;" onclick="copyWhatsAppCert()">Copy Text</button>
       </div>
       <div style="padding:14px 16px;">
