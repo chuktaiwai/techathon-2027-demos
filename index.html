@@ -335,7 +335,7 @@
         <ul class="bullet-list">
           <li data-i18n="p1_l1">Reads real AutoCAD .dxf drawings in-browser with bilingual EN/Chinese layer classification, 2 mm gap-snapping, unclosed doorway warnings, and 1-Click Layer Confirm.</li>
           <li data-i18n="p1_l2">Measures real walkable fire-exit paths around solid walls (dead-end limit 15 m residential / 18 m office, total exit limit 36 m).</li>
-          <li data-i18n="p1_l3">Checks open door clearance (>= 1,050 mm), wheelchair turning space (1,500 x 1,500 mm), and Cap. 658 internal floor area (includes internal columns; excludes bay windows &amp; UBW, >= 8.00 m2).</li>
+          <li data-i18n="p1_l3">Checks open door clearance (FS Code 2011 Table B2 >= 1,050 mm; Cap. 658 shared corridor CoP &sect;4.4.1(b)-(c) caveat), wheelchair turning space (1,500 x 1,500 mm), and Cap. 658 internal floor area (CoP &sect;4.2(b): includes columns, partition walls, balconies, and verandahs; excludes bay windows &amp; UBW, >= 8.00 m2).</li>
           <li data-i18n="p1_l4">Includes a side-by-side test showing how a general AI missed a 0.53 m2 bay-window and UBW exclusion that drops a flat to 7.87 m2.</li>
         </ul>
       </div>
@@ -395,7 +395,7 @@
         <ul class="bullet-list">
           <li data-i18n="p3_l1">Calculates exact 2026 China Light and Power (CLP Power) and Hong Kong Electric (HK Electric) business bills, including fuel charges, peak demand fees, and steady-use rebates.</li>
           <li data-i18n="p3_l2">Simulates 30-minute cooling schedules across 24 hours: staggers chiller startups to cut peak demand without triggering off-peak penalties.</li>
-          <li data-i18n="p3_l3">Calculates capacitor bank payback time and flags when switching CLP Power tariff plans saves HK$28,120.48 per month (HK$337,445.74/year).</li>
+          <li data-i18n="p3_l3">Calculates capacitor bank payback time and flags when switching CLP Power tariff plans saves HK$28,120.48/mo (unrounded HK$28,120.478/mo x 12 = HK$337,445.74/yr; monthly bill scale HK$1.52M/mo vs HK$1.49M/mo).</li>
           <li data-i18n="p3_l4">Generates a Post-Export SHA-256 Audit Fingerprint (detects post-calculation edits; pair with original CLP/HKE bills for HKEX/EMSD audit), with a 1-click edit test.</li>
         </ul>
       </div>
@@ -429,7 +429,7 @@ const I18N = {
     p1_m2k: "Layer Workflow", p1_m2v: "Bilingual 1-Click Confirm",
     p1_l1: "Reads real AutoCAD .dxf drawings in-browser with bilingual EN/Chinese layer classification, 2 mm gap-snapping, unclosed doorway warnings, and 1-Click Layer Confirm.",
     p1_l2: "Measures real walkable fire-exit paths around solid walls (dead-end limit 15 m residential / 18 m office, total exit limit 36 m).",
-    p1_l3: "Checks open door clearance (>= 1,050 mm), wheelchair turning space (1,500 x 1,500 mm), and Cap. 658 internal floor area (includes internal columns; excludes bay windows & UBW, >= 8.00 m2).",
+    p1_l3: "Checks open door clearance (FS Code 2011 Table B2 >= 1,050 mm; Cap. 658 shared corridor CoP \u00A74.4.1(b)-(c) caveat), wheelchair turning space (1,500 x 1,500 mm), and Cap. 658 internal floor area (CoP \u00A74.2(b): includes columns, partition walls, balconies, and verandahs; excludes bay windows & UBW, >= 8.00 m2).",
     p1_l4: "Includes a side-by-side test showing how a general AI missed a 0.53 m2 bay-window and UBW exclusion that drops a flat to 7.87 m2.",
     p1_cta: "Open PlanProof Demo",
     p2_b1: "SECONDARY MICRO-SAAS TRACK", p2_b2: "HK$399/mo", p2_b3: "WhatsApp + 468 Check",
@@ -447,7 +447,7 @@ const I18N = {
     p3_m2k: "Peak Power Cut", p3_m2v: "9.6% to 20.8% (22-25 C)",
     p3_l1: "Calculates exact 2026 China Light and Power (CLP Power) and Hong Kong Electric (HK Electric) business bills, including fuel charges, peak demand fees, and steady-use rebates.",
     p3_l2: "Simulates 30-minute cooling schedules across 24 hours: staggers chiller startups to cut peak demand without triggering off-peak penalties.",
-    p3_l3: "Calculates capacitor bank payback time and flags when switching CLP Power tariff plans saves HK$28,120.48 per month (HK$337,445.74/year).",
+    p3_l3: "Calculates capacitor bank payback time and flags when switching CLP Power tariff plans saves HK$28,120.48/mo (unrounded HK$28,120.478/mo x 12 = HK$337,445.74/yr; monthly bill scale HK$1.52M/mo vs HK$1.49M/mo).",
     p3_l4: "Generates a Post-Export SHA-256 Audit Fingerprint (detects post-calculation edits; pair with original CLP/HKE bills for HKEX/EMSD audit), with a 1-click edit test.",
     p3_cta: "Open GreenLedger HK Demo",
     foot_left: "HK Techathon+ 2027 Portfolio | Exact Local + Live Cloud Math Engines"
@@ -469,7 +469,7 @@ const I18N = {
     p1_m2k: "圖層確認", p1_m2v: "中英雙語一鍵確認",
     p1_l1: "直接在瀏覽器讀取真實 AutoCAD .dxf 圖則，支援中英雙語圖層辨識、2 毫米縫隙自動閉合、未封口門洞警告及一鍵圖層確認。",
     p1_l2: "沿走廊繞過實牆量度真實步行逃生距離（住宅掘頭路上限 15 米、辦公室 18 米、總逃生距離上限 36 米）。",
-    p1_l3: "檢查門扇打開後的走廊淨闊度（最少 1,050 毫米）、輪椅迴轉區（1,500 x 1,500 毫米）及第 658 章內部樓面面積（計入內部結構柱，扣除窗台與僭建物，最少 8.00 平方米）。",
+    p1_l3: "檢查門扇打開後的走廊淨闊度（消防守則表 B2 最少 1,050 毫米，並註明第 658 章共用走廊第 4.4.1(b)-(c) 條細則）、輪椅迴轉區（1,500 x 1,500 毫米）及第 658 章內部樓面面積（第 4.2(b) 條計入柱、間牆、露台及陽台，扣除窗台與僭建物，最少 8.00 平方米）。",
     p1_l4: "內置對比測試，清楚顯示一般 AI 如何漏看 0.53 平方米窗台與僭建物扣除，導致單位跌至 7.87 平方米違規。",
     p1_cta: "開啟 PlanProof 示範",
     p2_b1: "副賽道中小企方案", p2_b2: "HK$399/月", p2_b3: "WhatsApp + 468 核對",
@@ -487,7 +487,7 @@ const I18N = {
     p3_m2k: "高峰需量削減", p3_m2v: "9.6% 至 20.8% (22-25 度)",
     p3_l1: "精確計算 2026 年中電及港燈商業電費，包含燃料費、最高需量收費及高負荷回扣。",
     p3_l2: "模擬全日 24 小時每半小時冷氣排程：錯開製冷機啟動時間，降低高峰電費且零非高峰罰款。",
-    p3_l3: "計算改善功率因數電容的回本期，並自動提示轉用中電電費計劃每月可省 HK$28,120.48（每年 HK$337,445.74）。",
+    p3_l3: "計算改善功率因數電容的回本期，並自動提示轉用中電電費計劃每月可省 HK$28,120.48（未捨入 HK$28,120.478/月 x 12 = 每年 HK$337,445.74；月電費對比 HK$1.52M/月 vs HK$1.49M/月）。",
     p3_l4: "為匯出報告生成匯出後 SHA-256 審計指紋（偵測計算後改動，需配合中電/港燈原始電費單供聯交所及機電署審核），支援一鍵改動測試。",
     p3_cta: "開啟 GreenLedger HK 示範",
     foot_left: "香港科技馬拉松+ 2027 方案組 | 本地精算與實時雲端運算引擎"
@@ -509,7 +509,7 @@ const I18N = {
     p1_m2k: "图层确认", p1_m2v: "中英双语一键确认",
     p1_l1: "直接在浏览器读取真实 AutoCAD .dxf 图纸，支持中英双语图层识别、2 毫米缝隙自动闭合、未封口门洞警告及一键图层确认。",
     p1_l2: "沿走廊绕过实墙量度真实步行逃生距离（住宅尽端路上限 15 米、办公室 18 米、总逃生距离上限 36 米）。",
-    p1_l3: "检查门扇打开后的走廊净宽度（最少 1,050 毫米）、轮椅回转区（1,500 x 1,500 毫米）及第 658 章内部楼面面积（计入内部结构柱，扣除窗台与僭建物，最少 8.00 平方米）。",
+    p1_l3: "检查门扇打开后的走廊净宽度（消防守则表 B2 最少 1,050 毫米，并注明第 658 章共用走廊第 4.4.1(b)-(c) 条细则）、轮椅回转区（1,500 x 1,500 毫米）及第 658 章内部楼面面积（第 4.2(b) 条计入柱、间墙、露台及阳台，扣除窗台与僭建物，最少 8.00 平方米）。",
     p1_l4: "内置对比测试，清楚显示一般 AI 如何漏看 0.53 平方米窗台与僭建物扣除，导致单位跌至 7.87 平方米违规。",
     p1_cta: "打开 PlanProof 演示",
     p2_b1: "副赛道中小企方案", p2_b2: "HK$399/月", p2_b3: "WhatsApp + 468 核对",
@@ -527,7 +527,7 @@ const I18N = {
     p3_m2k: "高峰需量削减", p3_m2v: "9.6% 至 20.8% (22-25 度)",
     p3_l1: "精确计算 2026 年中电及港灯商业电费，包含燃料费、最高需量收费及高负荷回扣。",
     p3_l2: "模拟全日 24 小时每半小时空调排程：错开制冷机启动时间，降低高峰电费且零非高峰罚款。",
-    p3_l3: "计算改善功率因数电容的回本期，并自动提示转用中电电费计划每月可省 HK$28,120.48（每年 HK$337,445.74）。",
+    p3_l3: "计算改善功率因数电容的回本期，并自动提示转用中电电费计划每月可省 HK$28,120.48（未舍入 HK$28,120.478/月 x 12 = 每年 HK$337,445.74；月电费对比 HK$1.52M/月 vs HK$1.49M/月）。",
     p3_l4: "为导出报告生成导出后 SHA-256 审计指纹（检测计算后改动，需配合中电/港灯原始电费单供联交所及机电署审核），支持一键改动测试。",
     p3_cta: "打开 GreenLedger HK 演示",
     foot_left: "香港科技马拉松+ 2027 方案组 | 本地精算与实时云端运算引擎"
