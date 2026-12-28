@@ -302,7 +302,7 @@
   </div>
 
   <div class="disclaimer">
-    <strong>Authorized Person (AP) Pre-Check Disclaimer:</strong> PlanProof is a deterministic geometric pre-checking tool for architects, draftspersons, and Authorized Persons (APs) preparing Hong Kong Buildings Department submissions under the Code of Practice for Fire Safety in Buildings 2011 (2024 Ed.), Design Manual: Barrier Free Access 2008, and Basic Housing Units Ordinance (Cap. 658). Final statutory sign-off and formal BD submission remain the sole responsibility of a Registered Authorized Person (AP) / Registered Structural Engineer (RSE).
+    <strong>Licensed Architect Pre-Check Notice:</strong> PlanProof is an exact-math pre-checking tool for architects, draftspersons, and Licensed Architects preparing Hong Kong Buildings Department submissions for fire-exit paths, open-door hallway width, wheelchair turning boxes, and subdivided flat net area. Final sign-off and formal government submission remain the responsibility of a Licensed Architect or Registered Structural Engineer.
   </div>
 </div>
 
@@ -938,12 +938,12 @@ function buildPresetDxf(cfg) {
 const PRESETS = {
   C01: {
     id: "C01_HK_OFFICE_STD",
-    title: "C01: Compliant Central HK Office L-Corridor",
+    title: "Compliant Office Plan (Hong Kong L-Corridor)",
     occ: "office",
     gptNote: {
-      gptVerdict: "PASS (0 violations)",
-      gptDetail: "Both GPT-6.3-Astra and PlanProof pass C01, though GPT-6.3-Astra approximates travel distance without computing exact visibility-graph paths.",
-      ppDetail: "All 5 HK statutory rules deterministically verified locally (exact visibility graph + Sutherland-Hodgman polygon clipping; see live latency badge above)."
+      gptVerdict: "PASS (0 breaches)",
+      gptDetail: "Both a General AI and PlanProof pass this office plan, though a General AI estimates walking distance instead of tracing exact paths around solid walls.",
+      ppDetail: "All 5 Hong Kong building rules verified locally with exact walkable path math and exact column area subtraction."
     },
     cfg: {
       W: 24000, H: 14000,
@@ -958,16 +958,16 @@ const PRESETS = {
   },
   V02: {
     id: "V02_DEADEND_L_TRAP",
-    title: "V02: Dead-End L-Corridor Trap (21.4m Walkable > 18.0m Limit)",
+    title: "Long Dead-End Corridor (21.4 m Walkable > 18.0 m Limit)",
     occ: "office",
     gptNote: {
-      gptVerdict: "FALSE PASS (Missed B11.2 Violation)",
-      gptDetail: "GPT-6.3-Astra computed straight-line Euclidean distance between START_ORIGIN and CHOICE_NODE (17.07m <= 18.0m) straight through the solid interior wall, falsely declaring PASS.",
-      ppDetail: "PlanProof Liang-Barsky + Dijkstra routes strictly around the solid wall corner, catching 21.40m (> 18.0m limit, +3,403mm excess) with exact path vertices."
+      gptVerdict: "FALSE PASS (Missed Fire-Exit Path Rule)",
+      gptDetail: "A General AI measured a straight line from Start to Exit Junction (17.07 m <= 18.0 m) right through the solid interior wall, falsely marking the plan compliant.",
+      ppDetail: "PlanProof traces the exact walkable path strictly around the solid wall corner, catching 21.40 m (> 18.0 m limit, +3,403 mm over limit)."
     },
     cfg: {
       W: 28000, H: 16000,
-      layers: { wall: "L01_PART", col: "STR_COL_FINAL", door: "TEMP_DOORS_V3", swing: "DOOR_SWING", corridor: "CORR_ZONE_R2", sdu: "SDU_NET_BND", egress: "FS_MARKERS" },
+      layers: { wall: "L01_PART", col: "STRUCT_COL", door: "TEMP_DOORS_V3", swing: "DOOR_SWING", corridor: "CORR_ZONE_R2", sdu: "SDU_NET_BND", egress: "FS_MARKERS" },
       walls: [[1000, 2500, 15000, 12500], [17000, 4500, 27000, 14500]],
       cols: [[22000, 800, 22400, 1200]],
       corrs: [[1000, 12500, 17000, 14500], [15000, 2500, 17000, 14500], [15000, 2500, 27000, 4500]],
@@ -978,12 +978,12 @@ const PRESETS = {
   },
   V05: {
     id: "V05_DOOR_SWING_PINCH",
-    title: "V05: Door-Swing Pinch (820mm Clear < 1,050mm Table B2)",
+    title: "Door-Swing Pinch (820 mm Clear < 1,050 mm Limit)",
     occ: "office",
     gptNote: {
-      gptVerdict: "FALSE PASS (Missed Table B2 Swing Pinch)",
-      gptDetail: "GPT-6.3-Astra checked raw corridor width (1,720mm >= 1,050mm) and door width (900mm >= 800mm) separately, failing to subtract the 90-degree inward door swing arc.",
-      ppDetail: "PlanProof evaluates the exact 90-degree ARC sweep projection (radius 900mm) to the opposite wall, catching 820mm clear width (230mm shortfall under Table B2)."
+      gptVerdict: "FALSE PASS (Missed Open-Door Hallway Width)",
+      gptDetail: "A General AI checked raw hallway width (1,720 mm >= 1,050 mm) and door width (900 mm >= 800 mm) separately, forgetting to subtract the 90-degree inward door swing.",
+      ppDetail: "PlanProof measures the exact open 90-degree door swing (radius 900 mm) to the opposite wall, catching 820 mm clear width (230 mm too narrow)."
     },
     cfg: {
       W: 24000, H: 14000,
@@ -998,16 +998,16 @@ const PRESETS = {
   },
   V10: {
     id: "V10_SDU_2COL_787",
-    title: "V10: Cap. 658 SDU 7.87 m2 Column Cutout Trap (< 8.00 m2)",
+    title: "Subdivided Flat Column Trap (7.87 m2 < 8.00 m2 Limit)",
     occ: "residential",
     gptNote: {
-      gptVerdict: "FALSE PASS (Missed 0.13 m2 Column Deduction)",
-      gptDetail: "GPT-6.3-Astra read the outer SDU LWPOLYLINE (3,000mm x 2,800mm = 8.40 m2 >= 8.00 m2) and missed the two overlapping RC column polygons on layer STR_COL_FINAL.",
-      ppDetail: "PlanProof Sutherland-Hodgman polygon clipping deducts Col 1 (0.35 m2) + Col 2 (0.18 m2) = 0.53 m2, proving net usable area is 7.87 m2 (0.13 m2 illegal under Cap. 658)."
+      gptVerdict: "FALSE PASS (Missed 0.13 m2 Column Cutout)",
+      gptDetail: "A General AI read only the outer flat boundary (3.0 m x 2.8 m = 8.40 m2 >= 8.00 m2) and missed the two overlapping structural columns inside the flat.",
+      ppDetail: "PlanProof uses exact shape subtraction to deduct Column 1 (0.35 m2) + Column 2 (0.18 m2) = 0.53 m2, proving net usable area is 7.87 m2 (0.13 m2 under the 8.00 m2 rule)."
     },
     cfg: {
       W: 22000, H: 13000,
-      layers: { wall: "ARCH-PART-NEW", col: "STR_COL_FINAL", door: "A_OPENING_DR", swing: "ARC_SWING_FF", corridor: "WALK_CORR", sdu: "FLAT_DIV_BND", egress: "ESC_REF" },
+      layers: { wall: "ARCH-PART-NEW", col: "STRUCT_COL", door: "A_OPENING_DR", swing: "ARC_SWING_FF", corridor: "WALK_CORR", sdu: "FLAT_DIV_BND", egress: "ESC_REF" },
       walls: [[1000, 4500, 10500, 9500], [12450, 6450, 21000, 11450]],
       cols: [[1500, 800, 2200, 1300], [4050, 3200, 4500, 3600]],
       corrs: [[1000, 9500, 12450, 11450], [10500, 4500, 12450, 11450], [10500, 4500, 21000, 6450]],
@@ -1147,71 +1147,76 @@ function runAudit(dxfText, occMode, title) {
   const rules = [
     {
       key: "FS_B11_2",
-      name: "FS Code B11.2: Dead-End Travel Distance",
+      name: "Fire-Exit Path Rule: Dead-End Corridor Limit",
+      labelTag: "Dead-End Path",
       status: !hasCorrAndEgress ? "na" : (deadReachable && deadRes.dist <= deadLimit + 1e-3 ? "pass" : "fail"),
       pass: !hasCorrAndEgress || (deadReachable && deadRes.dist <= deadLimit + 1e-3),
       valText: !hasCorrAndEgress
-        ? "N/A (No HK corridor/exit layers tagged in this DXF)"
+        ? "N/A (No corridor or exit layers found in this drawing)"
         : (deadReachable
           ? `${(deadRes.dist / 1000).toFixed(2)} m walkable (Limit <= ${(deadLimit / 1000).toFixed(1)} m; straight-line ${(euclidDead / 1000).toFixed(2)} m)`
-          : "Blocked: No walkable corridor path between START_ORIGIN and CHOICE_NODE"),
+          : "Blocked: No walkable corridor path between Start and Exit Junction"),
       shortfall: !hasCorrAndEgress ? "N/A" : (!deadReachable ? "Disconnected path" : (deadRes.dist > deadLimit ? `+${Math.round(deadRes.dist - deadLimit)} mm over limit` : "Compliant")),
-      cite: "Code of Practice for Fire Safety in Buildings 2011 (2024 Ed.) Cl. B11.2",
-      handle: "PATH_B11_2",
+      cite: "Hong Kong Fire Safety Code: Dead-end corridor travel limit",
+      handle: "Dead-End Path",
       pin: deadRes.path.length ? deadRes.path[Math.floor(deadRes.path.length / 2)] : startPt
     },
     {
       key: "FS_B11_3",
-      name: "FS Code B11.3: Total Exit Travel Distance",
+      name: "Fire-Exit Path Rule: Total Exit Travel Limit",
+      labelTag: "Total Exit Path",
       status: !hasCorrAndEgress ? "na" : (totalReachable && totalBest.dist <= 36000 + 1e-3 ? "pass" : "fail"),
       pass: !hasCorrAndEgress || (totalReachable && totalBest.dist <= 36000 + 1e-3),
       valText: !hasCorrAndEgress
-        ? "N/A (No HK corridor/exit layers tagged in this DXF)"
+        ? "N/A (No corridor or exit layers found in this drawing)"
         : (totalReachable
           ? `${(totalBest.dist / 1000).toFixed(2)} m to nearest protected exit (Limit <= 36.0 m)`
           : "Blocked: No walkable corridor path to protected exit"),
       shortfall: !hasCorrAndEgress ? "N/A" : (!totalReachable ? "Disconnected exit" : (totalBest.dist > 36000 ? `+${Math.round(totalBest.dist - 36000)} mm over limit` : "Compliant")),
-      cite: "Code of Practice for Fire Safety in Buildings 2011 (2024 Ed.) Cl. B11.3",
-      handle: "PATH_B11_3",
+      cite: "Hong Kong Fire Safety Code: Total exit travel limit <= 36.0 m",
+      handle: "Total Exit Path",
       pin: exitPts[0]
     },
     {
       key: "FS_B2",
-      name: "FS Code Table B2: Door-Swing Corridor Clearance",
+      name: "Open-Door Hallway Width",
+      labelTag: "Door Clearance",
       status: (!hasCorrAndEgress || !swingDetails.length) ? "na" : (minSwing >= 1050 - 1e-3 ? "pass" : "fail"),
       pass: (!hasCorrAndEgress || !swingDetails.length) || minSwing >= 1050 - 1e-3,
       valText: (!hasCorrAndEgress || !swingDetails.length)
-        ? "N/A (No corridor + door-swing ARC pairs tagged)"
-        : `${Math.round(minSwing)} mm clear after 90-deg swing (Limit >= 1,050 mm)`,
-      shortfall: (!hasCorrAndEgress || !swingDetails.length) ? "N/A" : (minSwing < 1050 ? `-${Math.round(1050 - minSwing)} mm pinch shortfall` : "Compliant"),
-      cite: "FS Code 2011 Table B2: Minimum clear corridor width >= 1,050 mm",
-      handle: worstSwing ? worstSwing.handle : "DOOR_ARC",
+        ? "N/A (No corridor and door-swing arc pairs found)"
+        : `${Math.round(minSwing)} mm clear after 90-deg open door (Limit >= 1,050 mm)`,
+      shortfall: (!hasCorrAndEgress || !swingDetails.length) ? "N/A" : (minSwing < 1050 ? `-${Math.round(1050 - minSwing)} mm too narrow` : "Compliant"),
+      cite: "Hong Kong Fire Safety Code: Minimum clear hallway width >= 1,050 mm",
+      handle: "Door Swing",
       pin: worstSwing ? worstSwing.midPt : startPt
     },
     {
       key: "BFA_2008",
-      name: "BFA 2008 Div. 4 & Cl. 38: Wheelchair Turning & Door Width",
+      name: "Wheelchair Turning Box & Door Width",
+      labelTag: "Wheelchair Space",
       status: !hasCorrAndEgress ? "na" : (turnInfo.has1500 && (minDoorW === null || minDoorW >= 800 - 1e-3) ? "pass" : "fail"),
       pass: !hasCorrAndEgress || (turnInfo.has1500 && (minDoorW === null || minDoorW >= 800 - 1e-3)),
       valText: !hasCorrAndEgress
-        ? "N/A (No HK corridor zone tagged in this DXF)"
-        : `Max turning box ${Math.round(turnInfo.maxSide)}x${Math.round(turnInfo.maxSide)} mm (Req 1,500mm <= 3.5m) | Min door ${minDoorW !== null ? Math.round(minDoorW) + ' mm' : 'N/A'} (>= 800mm)`,
-      shortfall: !hasCorrAndEgress ? "N/A" : (!turnInfo.has1500 ? `-${Math.round(1500 - turnInfo.maxSide)} mm turning bay` : (minDoorW !== null && minDoorW < 800 ? `-${Math.round(800 - minDoorW)} mm door` : "Compliant")),
-      cite: "Design Manual: Barrier Free Access 2008 Div. 4 & Cl. 38",
-      handle: "BFA_TURN",
+        ? "N/A (No corridor zone found in this drawing)"
+        : `Max turning box ${Math.round(turnInfo.maxSide)}x${Math.round(turnInfo.maxSide)} mm (Req 1,500 mm within 3.5 m) | Min door ${minDoorW !== null ? Math.round(minDoorW) + ' mm' : 'N/A'} (>= 800 mm)`,
+      shortfall: !hasCorrAndEgress ? "N/A" : (!turnInfo.has1500 ? `-${Math.round(1500 - turnInfo.maxSide)} mm turning box` : (minDoorW !== null && minDoorW < 800 ? `-${Math.round(800 - minDoorW)} mm door` : "Compliant")),
+      cite: "Hong Kong Barrier-Free Access Rule: Wheelchair turning box & door width",
+      handle: "Wheelchair Box",
       pin: [deadEndPt[0] + 1000, deadEndPt[1]]
     },
     {
       key: "CAP658",
-      name: "Cap. 658 Sch. 1: SDU Net Area Minus Structural Columns",
+      name: "Subdivided Flat Area Rule (Net Area Minus Columns)",
+      labelTag: "Flat Net Area",
       status: !sduDetails.length ? "na" : (minSdu >= 8.00 - 1e-4 ? "pass" : "fail"),
       pass: !sduDetails.length || minSdu >= 8.00 - 1e-4,
       valText: worstSdu
         ? `Net ${worstSdu.netM2.toFixed(2)} m2 = Gross ${worstSdu.grossM2.toFixed(2)} m2 minus ${worstSdu.cutM2.toFixed(2)} m2 columns (Limit >= 8.00 m2)`
-        : "N/A (No Cap. 658 SDU polygon tagged in this DXF)",
-      shortfall: !worstSdu ? "N/A" : (worstSdu.netM2 < 8.0 ? `-${(8.0 - worstSdu.netM2).toFixed(2)} m2 illegal shortfall` : "Compliant"),
-      cite: "Basic Housing Units Ordinance (Cap. 658) Schedule 1: Net floor area >= 8.00 m2",
-      handle: worstSdu ? worstSdu.handle : "SDU",
+        : "N/A (No subdivided flat boundary found in this drawing)",
+      shortfall: !worstSdu ? "N/A" : (worstSdu.netM2 < 8.0 ? `-${(8.0 - worstSdu.netM2).toFixed(2)} m2 under limit` : "Compliant"),
+      cite: "Hong Kong Subdivided Flat Rule: Net floor area >= 8.00 m2",
+      handle: "Flat Net Area",
       pin: worstSdu ? [(worstSdu.box[0] + worstSdu.box[2]) / 2, (worstSdu.box[1] + worstSdu.box[3]) / 2] : startPt
     }
   ];
@@ -1232,8 +1237,8 @@ function renderAudit(res) {
   currentAudit = res;
   document.getElementById("svg-stage").innerHTML = "";
   document.getElementById("viewer-title").textContent = res.title;
-  document.getElementById("viewer-meta").textContent = `Entities: ${res.entityCount} (Blocks Expanded: ${res.blocksExpanded}) | Parse + Geometry: ${res.elapsedMs.toFixed(2)} ms`;
-  document.getElementById("perf-badge").textContent = `Solved in ${res.elapsedMs.toFixed(2)} ms locally`;
+  document.getElementById("viewer-meta").textContent = `Drawing Shapes: ${res.entityCount} | Local Check Time: ${res.elapsedMs.toFixed(2)} ms`;
+  document.getElementById("perf-badge").textContent = `Checked in ${res.elapsedMs.toFixed(2)} ms locally`;
 
   const vEl = document.getElementById("kpi-viol");
   vEl.textContent = res.evaluatedCount ? `${res.violationCount} / ${res.evaluatedCount}` : "N/A";
@@ -1257,14 +1262,15 @@ function renderAudit(res) {
   uEl.className = "v " + uRule.status;
 
   document.getElementById("verdict-meta").textContent = !res.evaluatedCount
-    ? "GENERIC CAD PARSED (TAG HK LAYERS TO AUDIT)"
-    : (res.violationCount === 0 ? `ALL ${res.evaluatedCount} EVALUATED RULES PASS` : `${res.violationCount} STATUTORY VIOLATION(S) FOUND`);
+    ? "GENERIC DRAWING LOADED"
+    : (res.violationCount === 0 ? `ALL ${res.evaluatedCount} RULES PASS` : `${res.violationCount} RULE BREACH(ES) FOUND`);
 
+  const roleLabels = { WALL: "Walls", COLUMN: "Columns", DOOR: "Doors", DOOR_SWING: "Door Swings", CORRIDOR: "Corridor", SDU: "Flat Zone", EGRESS: "Exit Points", ANNO: "Notes", OTHER: "Other" };
   const chips = document.getElementById("layer-chips");
   const entries = Object.entries(res.layerMap);
   chips.innerHTML = entries.length
-    ? entries.slice(0, 30).map(([ly, role]) => `<span class="chip">${ly} -&gt; ${role}</span>`).join("") + (entries.length > 30 ? `<span class="chip">+${entries.length - 30} more</span>` : "")
-    : `<span class="chip">No layers found in DXF</span>`;
+    ? entries.slice(0, 30).map(([ly, role]) => `<span class="chip">${ly} -&gt; ${roleLabels[role] || role}</span>`).join("") + (entries.length > 30 ? `<span class="chip">+${entries.length - 30} more</span>` : "")
+    : `<span class="chip">No layers found in drawing</span>`;
 
   const list = document.getElementById("rule-list");
   list.innerHTML = res.rules.map(r => `
@@ -1274,24 +1280,23 @@ function renderAudit(res) {
         <span class="status-pill ${r.status}">${r.status === 'pass' ? 'PASS' : (r.status === 'na' ? 'N/A' : 'FAIL: ' + r.shortfall)}</span>
       </div>
       <div class="rule-stat">${r.valText}</div>
-      <div class="rule-cite">${r.cite} | DXF Handle: ${r.handle}</div>
+      <div class="rule-cite">${r.cite}</div>
     </div>
   `).join("");
 
-  // Compare box: hide or update cleanly for CUSTOM uploads so stale preset text never shows
   const cmpBox = document.getElementById("compare-box");
   const cmpGrid = document.getElementById("compare-grid");
   const pre = PRESETS[currentPresetKey];
   if (pre && pre.gptNote) {
     cmpGrid.innerHTML = `
       <div class="cmp-col">
-        <h4 style="color:var(--red);">GPT-6.3-Astra (Raw DXF Input)</h4>
-        <div><strong>Verdict:</strong> ${pre.gptNote.gptVerdict}</div>
+        <h4 style="color:var(--red);">General AI (Raw Drawing Input)</h4>
+        <div><strong>Result:</strong> ${pre.gptNote.gptVerdict}</div>
         <div style="margin-top:4px;color:var(--muted);">${pre.gptNote.gptDetail}</div>
       </div>
       <div class="cmp-col">
-        <h4 style="color:var(--green);">PlanProof Deterministic Kernel</h4>
-        <div><strong>Verdict:</strong> ${res.violationCount === 0 ? 'PASS (0 violations)' : 'FAIL (' + res.violationCount + ' violation caught)'}</div>
+        <h4 style="color:var(--green);">PlanProof Exact Geometry</h4>
+        <div><strong>Result:</strong> ${res.violationCount === 0 ? 'PASS (0 breaches)' : 'FAIL (' + res.violationCount + ' breach caught)'}</div>
         <div style="margin-top:4px;color:var(--muted);">${pre.gptNote.ppDetail}</div>
       </div>
     `;
@@ -1299,8 +1304,8 @@ function renderAudit(res) {
   } else {
     cmpGrid.innerHTML = `
       <div class="cmp-col" style="grid-column:1 / -1;">
-        <h4>Custom Local DXF Uploaded</h4>
-        <div style="color:var(--muted);">GPT-6.3-Astra benchmark comparison is only available for the 4 built-in HK benchmark presets (C01, V02, V05, V10). Your custom DXF was parsed and checked 100% locally in ${res.elapsedMs.toFixed(2)} ms.</div>
+        <h4>Custom Local Drawing Uploaded</h4>
+        <div style="color:var(--muted);">General AI comparison is shown for the 4 built-in Hong Kong sample plans. Your uploaded drawing was checked 100% locally in ${res.elapsedMs.toFixed(2)} ms.</div>
       </div>
     `;
     cmpBox.classList.remove("visible");
@@ -1384,9 +1389,12 @@ function renderSvg(res) {
     const col = res.rules[0].status === "pass" ? "#22c55e" : "#ef4444";
     svg += `<polyline points="${pts}" fill="none" stroke="${col}" stroke-width="${(sw * 1.7).toFixed(1)}"/>`;
   }
+  const friendlyMarkerNames = { DEAD_END_0: "Dead End", START_ORIGIN: "Start", CHOICE_NODE: "Exit Junction", EXIT_MAIN_1: "Main Exit" };
   for (const [label, pt] of Object.entries(res.markers)) {
+    const dispLabel = friendlyMarkerNames[label] || label;
+    if (label === "DEAD_END_0" && res.markers.START_ORIGIN) continue;
     svg += `<circle cx="${pt[0].toFixed(1)}" cy="${mapY(pt[1]).toFixed(1)}" r="${(sw * 2.5).toFixed(1)}" fill="#ffffff" stroke="#0f172a" stroke-width="${(sw * 0.7).toFixed(1)}"/>`;
-    svg += `<text x="${pt[0].toFixed(1)}" y="${(mapY(pt[1]) - sw * 3.5).toFixed(1)}" fill="#e2e8f0" font-size="${(sw * 5).toFixed(1)}" font-weight="700" text-anchor="middle">${label}</text>`;
+    svg += `<text x="${pt[0].toFixed(1)}" y="${(mapY(pt[1]) - sw * 3.5).toFixed(1)}" fill="#e2e8f0" font-size="${(sw * 5).toFixed(1)}" font-weight="700" text-anchor="middle">${dispLabel}</text>`;
   }
   for (const r of res.rules) {
     if (r.status === "fail" && r.pin && Number.isFinite(r.pin[0]) && Number.isFinite(r.pin[1])) {
@@ -1396,8 +1404,8 @@ function renderSvg(res) {
       svg += `<g style="cursor:pointer" onclick="selectRule('${r.key}')">`;
       svg += `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="${rad.toFixed(1)}" fill="#dc2626" stroke="#ffffff" stroke-width="${sw.toFixed(1)}"/>`;
       svg += `<text x="${px.toFixed(1)}" y="${(py + sw * 1.8).toFixed(1)}" fill="#ffffff" font-size="${(sw * 4.8).toFixed(1)}" font-weight="800" text-anchor="middle">!</text>`;
-      svg += `<rect x="${(px - sw * 24).toFixed(1)}" y="${(py + rad + sw).toFixed(1)}" width="${(sw * 48).toFixed(1)}" height="${(sw * 7.5).toFixed(1)}" rx="${(sw * 1.5).toFixed(1)}" fill="#7f1d1d" stroke="#fca5a5" stroke-width="${(sw * 0.5).toFixed(1)}"/>`;
-      svg += `<text x="${px.toFixed(1)}" y="${(py + rad + sw * 6.2).toFixed(1)}" fill="#ffffff" font-size="${(sw * 4.2).toFixed(1)}" font-weight="700" text-anchor="middle">${r.handle}: ${r.shortfall}</text>`;
+      svg += `<rect x="${(px - sw * 26).toFixed(1)}" y="${(py + rad + sw).toFixed(1)}" width="${(sw * 52).toFixed(1)}" height="${(sw * 7.5).toFixed(1)}" rx="${(sw * 1.5).toFixed(1)}" fill="#7f1d1d" stroke="#fca5a5" stroke-width="${(sw * 0.5).toFixed(1)}"/>`;
+      svg += `<text x="${px.toFixed(1)}" y="${(py + rad + sw * 6.2).toFixed(1)}" fill="#ffffff" font-size="${(sw * 4.2).toFixed(1)}" font-weight="700" text-anchor="middle">${r.labelTag || r.handle}: ${r.shortfall}</text>`;
       svg += `</g>`;
     }
   }
@@ -1417,6 +1425,11 @@ function loadPreset(key) {
   const btn = document.getElementById("pre-" + key);
   if (btn) btn.classList.add("active");
   const p = PRESETS[key];
+  window.__CURRENT_PRESET__ = key;
+  window.__CURRENT_SCENARIO_LABEL__ = p.title;
+  if (typeof window.__CLOUD_BRIDGE_SYNC_SCENARIO__ === "function") {
+    window.__CLOUD_BRIDGE_SYNC_SCENARIO__(key, p.title);
+  }
   document.getElementById("occ-select").value = p.occ;
   currentDxfText = buildPresetDxf(p.cfg);
   const res = runAudit(currentDxfText, p.occ, p.title);
@@ -1501,7 +1514,7 @@ function downloadAuditReport() {
     lines.push(`  Statutory Basis: ${r.cite}`);
   }
   lines.push("");
-  lines.push("DISCLAIMER: Pre-checking aid only. Formal HK Buildings Department submission requires Registered AP/RSE sign-off.");
+  lines.push("NOTICE: Pre-checking aid only. Formal Hong Kong Buildings Department submission requires Licensed Architect or Registered Structural Engineer sign-off.");
   const blob = new Blob([lines.join("\n")], { type: "text/plain;charset=utf-8" });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
