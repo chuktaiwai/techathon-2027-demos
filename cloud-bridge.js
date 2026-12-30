@@ -240,24 +240,60 @@
         padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 800; margin-bottom: 10px;
       }
       .cb-step1 {
-        margin-top: 10px; padding: 10px 12px; background: #f8fafc;
-        border: 1px solid #cbd5e1; border-radius: 8px; font-size: 12px; color: #0f172a;
+        margin-top: 12px; padding: 12px 14px; background: #f8fafc;
+        border: 1.5px solid #0284c7; border-radius: 9px; font-size: 12px; color: #0f172a;
       }
-      .cb-step1-head {
+      .cb-step2 {
+        margin-top: 12px; padding: 12px 14px; background: #ffffff;
+        border: 1.5px solid #0f172a; border-radius: 9px; font-size: 12px; color: #0f172a;
+      }
+      .cb-step-head {
         display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
-        gap: 8px; margin-bottom: 8px; font-weight: 800; color: #0369a1;
+        gap: 8px; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid #e2e8f0;
       }
-      .cb-step1-rooms {
-        display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px;
+      .cb-step-title { font-size: 13.5px; font-weight: 800; color: #0f172a; }
+      .cb-step1 .cb-step-title { color: #0369a1; }
+      .cb-status-pill {
+        display: inline-flex; align-items: center; gap: 5px;
+        padding: 3px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 800;
       }
-      .cb-room-chip {
+      .cb-pill-ok { background: #d1fae5; color: #065f46; border: 1px solid #34d399; }
+      .cb-pill-warn { background: #fef3c7; color: #92400e; border: 1px solid #f59e0b; }
+      .cb-pill-fail { background: #fee2e2; color: #991b1b; border: 1px solid #f87171; }
+      .cb-pill-na { background: #e2e8f0; color: #334155; border: 1px solid #94a3b8; }
+      .cb-sub-label {
+        margin-top: 10px; margin-bottom: 5px; font-size: 11px; font-weight: 800;
+        text-transform: uppercase; letter-spacing: 0.02em; color: #475569;
+      }
+      .cb-chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+      .cb-chip {
         background: #ffffff; border: 1px solid #cbd5e1; border-radius: 6px;
-        padding: 4px 8px; font-size: 11.5px; font-weight: 700; color: #0f172a;
+        padding: 4px 8px; font-size: 11.5px; font-weight: 600; color: #0f172a;
       }
+      .cb-chip-ok { background: #ecfdf5; border-color: #6ee7b7; color: #065f46; }
+      .cb-chip-warn { background: #fffbeb; border-color: #fcd34d; color: #92400e; }
+      .cb-chip-fail { background: #fef2f2; border-color: #fca5a5; color: #991b1b; }
       .cb-step1-warn {
-        margin-top: 8px; padding: 7px 10px; background: #fef3c7;
-        border: 1px solid #f59e0b; border-radius: 6px; color: #92400e; font-size: 11.5px;
+        margin-top: 10px; padding: 8px 10px; background: #fef3c7;
+        border: 1px solid #f59e0b; border-radius: 7px; color: #92400e; font-size: 12px;
       }
+      .cb-step1-warn ul { margin: 4px 0 0 18px; padding: 0; }
+      .cb-step1-warn li { margin-bottom: 3px; }
+      .cb-step2-note {
+        margin-bottom: 10px; padding: 8px 10px; border-radius: 7px; font-size: 12px; font-weight: 700;
+      }
+      .cb-step2-note-warn { background: #fef3c7; border: 1px solid #f59e0b; color: #92400e; }
+      .cb-step2-note-na { background: #f1f5f9; border: 1px solid #94a3b8; color: #334155; }
+      .cb-rule-mini-list {
+        display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 7px; margin-top: 10px;
+      }
+      .cb-rule-mini {
+        display: flex; justify-content: space-between; align-items: center; gap: 8px;
+        padding: 7px 10px; border-radius: 7px; border: 1px solid #cbd5e1; background: #f8fafc; font-size: 11.5px;
+      }
+      .cb-rule-mini.pass { border-left: 4px solid #047857; }
+      .cb-rule-mini.fail { border-left: 4px solid #b91c1c; background: #fff5f5; }
+      .cb-rule-mini.na { border-left: 4px solid #94a3b8; }
     `;
     document.head.appendChild(style);
   }
@@ -271,64 +307,277 @@
       .replace(/'/g, "&#39;");
   }
 
-  function renderStep1Ingestion(ing) {
-    if (!ing || typeof ing !== "object") return "";
-    const fmtRaw = ing.input_format || ing.format || ing.source_type || "Unknown";
-    const fmtUpper = String(fmtRaw).toUpperCase();
-    const isPdf = fmtUpper.includes("PDF") || ing.selected_pdf_page != null || ing.pdf_page != null || ing.selected_page != null;
-    const pageNum = ing.selected_pdf_page ?? ing.pdf_page ?? ing.selected_page ?? ing.page_number;
-    const totalPages = ing.total_pages ?? ing.total_pdf_pages ?? ing.pdf_pages_total ?? ing.page_count;
-    const pageText = pageNum != null ? (totalPages ? `Page ${pageNum} / ${totalPages}` : `Page ${pageNum}`) : "N/A";
-    const units = ing.detected_units || ing.scale_or_units || ing.units || ing.scale_units || "N/A";
-    const confRaw = ing.confidence ?? ing.overall_confidence ?? ing.confidence_score;
-    let confText = "N/A";
-    if (typeof confRaw === "number" && Number.isFinite(confRaw)) {
-      confText = confRaw <= 1 ? `${Math.round(confRaw * 100)}%` : `${Math.round(confRaw)}%`;
-    } else if (confRaw != null && String(confRaw).trim() !== "") {
-      confText = String(confRaw);
+  function getStep1StatusInfo(data, ing, cc) {
+    const raw = String(
+      data?.step1_verification_status ||
+      ing?.step1_verification_status ||
+      cc?.step1_verification_status ||
+      ""
+    ).toUpperCase();
+    const isFloorPlan = data?.is_floor_plan ?? ing?.is_floor_plan;
+    const reviewRequired = Boolean(
+      data?.review_required ?? ing?.review_required ?? ing?.needs_human_review ?? cc?.review_required ?? false
+    );
+    if (raw === "NON_FLOORPLAN_REJECTED" || isFloorPlan === false) {
+      return { code: "NON_FLOORPLAN_REJECTED", label: "Not a Floor Plan", cls: "cb-pill-na", reviewRequired: false, isFloorPlan: false };
     }
+    if (raw === "NEEDS_HUMAN_REVIEW" || reviewRequired) {
+      return { code: "NEEDS_HUMAN_REVIEW", label: "Needs Human Check", cls: "cb-pill-warn", reviewRequired: true, isFloorPlan: true };
+    }
+    return { code: "VERIFIED_CONSENSUS", label: "Verified Agreement", cls: "cb-pill-ok", reviewRequired: false, isFloorPlan: true };
+  }
+
+  function formatRoleLabel(role) {
+    const r = String(role || "").toLowerCase();
+    if (r === "primary_family_1") return "AI Reader 1";
+    if (r === "primary_family_2") return "AI Reader 2";
+    if (r === "tie_breaker") return "Tie-Breaker AI";
+    return "AI Reader";
+  }
+
+  function formatFieldLabel(key) {
+    const map = {
+      is_floor_plan: "Is Floor Plan",
+      detected_units: "Scale / Units",
+      rooms_count: "Room Count",
+      doors_count: "Door Count",
+      corridors_count: "Corridor Count",
+      total_area_m2: "Total Area",
+    };
+    return map[key] || String(key).replace(/_/g, " ");
+  }
+
+  function formatConsensusVal(val) {
+    const v = String(val || "").toUpperCase();
+    if (v === "AGREED") return { text: "Agreed", cls: "cb-chip-ok" };
+    if (v === "DISAGREED") return { text: "Disagreed", cls: "cb-chip-fail" };
+    if (v === "SINGLE_MODEL_ONLY") return { text: "One Model Only", cls: "cb-chip-warn" };
+    return { text: val || "Unknown", cls: "" };
+  }
+
+  function renderPlanProofStep1(data) {
+    const ing = data?.step1_extraction || data?.step1_ingestion || {};
+    const cc = data?.cross_check || ing?.cross_check || null;
+    const statusInfo = getStep1StatusInfo(data, ing, cc);
+
+    const fmtRaw = ing.input_format || ing.format || ing.source_type || (cc ? "Image / PDF" : "DXF");
+    const fmtUpper = String(fmtRaw).toUpperCase();
+    const isPdf = fmtUpper.includes("PDF") || ing.selected_pdf_page != null || data?.selected_pdf_page != null;
+    const pageNum = ing.selected_pdf_page ?? data?.selected_pdf_page ?? ing.pdf_page ?? ing.selected_page;
+    const totalPages = ing.total_pdf_pages ?? data?.total_pdf_pages ?? ing.total_pages ?? ing.page_count;
+    const pageText = pageNum != null ? (totalPages ? `Page ${pageNum} of ${totalPages}` : `Page ${pageNum}`) : "N/A";
+    const units = ing.detected_units || data?.detected_units || ing.scale_or_units || "Not stated";
+
+    const agreePct = cc?.agreement_pct ?? ing?.cross_check_agreement_pct ?? ing?.agreement_pct;
+    const lblGeom = ing?.label_vs_geometry_check || null;
+    let agreeText = "Exact CAD Math";
+    if (typeof agreePct === "number" && Number.isFinite(agreePct)) {
+      agreeText = `${agreePct}%`;
+    } else if (lblGeom && typeof lblGeom.relative_diff_pct === "number") {
+      agreeText = lblGeom.mismatch_flagged
+        ? `Mismatch (${lblGeom.relative_diff_pct}% diff)`
+        : `Matched (${lblGeom.relative_diff_pct}% diff)`;
+    }
+
     const rooms = Array.isArray(ing.rooms)
       ? ing.rooms
-      : (Array.isArray(ing.extracted_rooms) ? ing.extracted_rooms : []);
-    const warnings = Array.isArray(ing.warnings)
-      ? ing.warnings
-      : (Array.isArray(ing.notes) ? ing.notes : []);
+      : (Array.isArray(data?.rooms) ? data.rooms : []);
+    const totalArea = ing.total_area_m2 ?? data?.total_area_m2 ?? data?.measurements?.total_area_m2;
+    const totalAreaText = (typeof totalArea === "number" && Number.isFinite(totalArea) && totalArea > 0)
+      ? `${totalArea.toFixed(2)} m2`
+      : "N/A";
 
+    // Checked By (AI models or CAD engine)
+    const modelsUsed = Array.isArray(cc?.models_used)
+      ? cc.models_used
+      : (Array.isArray(ing?.models_used) ? ing.models_used : []);
+    let checkerHtml = "";
+    if (modelsUsed.length) {
+      const chips = modelsUsed.map((m) => {
+        const ok = String(m.status || "").toLowerCase() === "ok";
+        const cls = ok ? "cb-chip cb-chip-ok" : "cb-chip cb-chip-fail";
+        const roleLbl = formatRoleLabel(m.role);
+        const modelName = m.model || m.family || "Vision AI";
+        const detail = ok
+          ? (m.is_floor_plan === false ? "Not floor plan" : `${m.rooms_count ?? 0} rooms`)
+          : "Unavailable";
+        return `<span class="${cls}"><strong>${escHtml(roleLbl)}:</strong> ${escHtml(modelName)} (${escHtml(detail)})</span>`;
+      });
+      if (cc?.pdf_text_layer_checked) {
+        chips.push(`<span class="cb-chip cb-chip-ok"><strong>PDF Text Check:</strong> Checked printed text</span>`);
+      }
+      checkerHtml = `<div class="cb-sub-label">Checked By</div><div class="cb-chip-row">${chips.join("")}</div>`;
+    } else {
+      const cadChips = [`<span class="cb-chip cb-chip-ok"><strong>CAD Geometry Engine:</strong> Exact wall and shape reader</span>`];
+      if (lblGeom) {
+        const lCls = lblGeom.mismatch_flagged ? "cb-chip cb-chip-warn" : "cb-chip cb-chip-ok";
+        const lStatus = lblGeom.mismatch_flagged ? "Mismatch flagged" : "Matches CAD walls";
+        cadChips.push(
+          `<span class="${lCls}"><strong>Printed Labels vs CAD Walls:</strong> Labels ${escHtml(lblGeom.printed_labels_sum_m2)} m2 vs CAD ${escHtml(lblGeom.cad_geometry_area_m2)} m2 (${escHtml(lblGeom.relative_diff_pct)}% diff, ${lStatus})</span>`
+        );
+      }
+      checkerHtml = `<div class="cb-sub-label">Checked By</div><div class="cb-chip-row">${cadChips.join("")}</div>`;
+    }
+
+    // Per-field cross-check consensus
+    const fieldConsensus = cc?.field_consensus || ing?.field_consensus || null;
+    let consensusHtml = "";
+    if (fieldConsensus && typeof fieldConsensus === "object" && Object.keys(fieldConsensus).length) {
+      const fcChips = Object.entries(fieldConsensus).map(([k, v]) => {
+        const f = formatConsensusVal(v);
+        return `<span class="cb-chip ${f.cls}">${escHtml(formatFieldLabel(k))}: <strong>${escHtml(f.text)}</strong></span>`;
+      });
+      consensusHtml = `<div class="cb-sub-label">Field-by-Field Cross-Check</div><div class="cb-chip-row">${fcChips.join("")}</div>`;
+    }
+
+    // Extracted rooms
     const roomHtml = rooms.length
-      ? `<div class="cb-step1-rooms">${rooms.map((r, idx) => {
+      ? `<div class="cb-sub-label">Rooms Read from Drawing</div><div class="cb-chip-row">${rooms.map((r, idx) => {
           const rName = r.name || r.label || r.room_name || r.id || `Room ${idx + 1}`;
           const rArea = r.area_m2 ?? r.net_area_m2 ?? r.area;
           const areaStr = (typeof rArea === "number" && Number.isFinite(rArea))
             ? `${rArea.toFixed(2)} m2`
             : (rArea != null ? `${rArea} m2` : "N/A");
-          return `<span class="cb-room-chip">${escHtml(rName)}: <strong>${escHtml(areaStr)}</strong></span>`;
+          return `<span class="cb-chip">${escHtml(rName)}: <strong>${escHtml(areaStr)}</strong></span>`;
         }).join("")}</div>`
-      : `<div style="margin-top:6px;color:#475569;font-size:11.5px;">No individual room polygons extracted in Step 1.</div>`;
-
-    const warnHtml = warnings.length
-      ? `<div class="cb-step1-warn"><strong>Warnings / Notes:</strong> ${warnings.map((w) => escHtml(w)).join(" &bull; ")}</div>`
       : "";
 
-    const summaryHtml = ing.plain_english_summary
-      ? `<div style="margin-top:8px;color:#0f172a;font-size:12px;">${escHtml(ing.plain_english_summary)}</div>`
+    // Deduplicated plain-English warnings
+    const warnSet = [];
+    const addWarn = (msg) => {
+      const s = String(msg || "").trim();
+      if (s && !warnSet.includes(s)) warnSet.push(s);
+    };
+    (Array.isArray(cc?.disagreement_reasons) ? cc.disagreement_reasons : []).forEach(addWarn);
+    (Array.isArray(ing?.disagreement_reasons) ? ing.disagreement_reasons : []).forEach(addWarn);
+    (Array.isArray(ing?.warnings) ? ing.warnings : []).forEach(addWarn);
+    if (lblGeom && lblGeom.mismatch_flagged && !warnSet.some((w) => w.toLowerCase().includes("printed"))) {
+      addWarn(`Printed room area labels (${lblGeom.printed_labels_sum_m2} m2) differ from CAD wall area (${lblGeom.cad_geometry_area_m2} m2) by ${lblGeom.relative_diff_pct}%. Please check the drawing scale and labels.`);
+    }
+    const warnHtml = warnSet.length
+      ? `<div class="cb-step1-warn"><strong>Warnings to Check:</strong><ul>${warnSet.map((w) => `<li>${escHtml(w)}</li>`).join("")}</ul></div>`
+      : "";
+
+    const summaryText = ing.plain_english_summary || data?.plain_english_summary || "";
+    const summaryHtml = summaryText
+      ? `<div style="margin-top:8px;color:#334155;font-size:12px;">${escHtml(summaryText)}</div>`
       : "";
 
     return `
       <div class="cb-step1">
-        <div class="cb-step1-head">
-          <span>Step 1 Floor-Plan Reading (Input Conversion / 圖紙讀取結果)</span>
-          <span style="font-size:11px;color:#475569;font-weight:700;">Confidence: ${escHtml(confText)}</span>
+        <div class="cb-step-head">
+          <span class="cb-step-title">Step 1: Drawing Reading &amp; Multi-Model Cross-Check</span>
+          <span class="cb-status-pill ${statusInfo.cls}">${escHtml(statusInfo.label)}</span>
         </div>
         <div class="cb-grid" style="margin-top:4px;">
-          <div class="cb-kpi"><div class="k">Input Format</div><div class="v" style="font-size:13.5px;">${escHtml(fmtUpper)}</div></div>
-          ${isPdf ? `<div class="cb-kpi"><div class="k">Selected PDF Page</div><div class="v" style="font-size:13.5px;">${escHtml(pageText)}</div></div>` : ""}
-          <div class="cb-kpi"><div class="k">Detected Units</div><div class="v" style="font-size:13.5px;">${escHtml(units)}</div></div>
+          <div class="cb-kpi"><div class="k">File Type</div><div class="v" style="font-size:13.5px;">${escHtml(fmtUpper)}</div></div>
+          ${isPdf ? `<div class="cb-kpi"><div class="k">PDF Page</div><div class="v" style="font-size:13.5px;">${escHtml(pageText)}</div></div>` : ""}
+          <div class="cb-kpi"><div class="k">Cross-Check Agreement</div><div class="v" style="font-size:13.5px;">${escHtml(agreeText)}</div></div>
+          <div class="cb-kpi"><div class="k">Scale / Units</div><div class="v" style="font-size:13.5px;">${escHtml(units)}</div></div>
           <div class="cb-kpi"><div class="k">Rooms Found</div><div class="v" style="font-size:13.5px;">${rooms.length}</div></div>
-          <div class="cb-kpi"><div class="k">Confidence</div><div class="v" style="font-size:13.5px;">${escHtml(confText)}</div></div>
+          <div class="cb-kpi"><div class="k">Total Area</div><div class="v" style="font-size:13.5px;">${escHtml(totalAreaText)}</div></div>
         </div>
+        ${checkerHtml}
+        ${consensusHtml}
         ${summaryHtml}
         ${roomHtml}
         ${warnHtml}
+      </div>
+    `;
+  }
+
+  function renderPlanProofStep2(data) {
+    const ing = data?.step1_extraction || data?.step1_ingestion || {};
+    const cc = data?.cross_check || ing?.cross_check || null;
+    const statusInfo = getStep1StatusInfo(data, ing, cc);
+    const m = data?.measurements || {};
+    const v = data?.violations || {};
+    const checks = data?.compliance?.checks || ing?.compliance?.checks || null;
+    const issues = Number(data?.compliance_issues_caught || 0);
+
+    let verdict = String(data?.compliance_verdict || data?.compliance?.overall_status || "").toUpperCase();
+    if (!verdict) {
+      verdict = statusInfo.isFloorPlan ? (issues > 0 ? "FAIL" : "PASS") : "N/A";
+    }
+    const verdictCls = verdict === "PASS" ? "cb-pill-ok" : (verdict === "FAIL" ? "cb-pill-fail" : "cb-pill-na");
+    const verdictColor = verdict === "PASS" ? "#047857" : (verdict === "FAIL" ? "#b91c1c" : "#475569");
+
+    let noteHtml = "";
+    if (!statusInfo.isFloorPlan) {
+      noteHtml = `<div class="cb-step2-note cb-step2-note-na">This file is not a floor plan, so Hong Kong building rules do not apply (marked N/A).</div>`;
+    } else if (statusInfo.reviewRequired) {
+      noteHtml = `<div class="cb-step2-note cb-step2-note-warn">Step 1 flagged "Needs Human Check". Please double-check the room measurements and labels above before relying on these rule results.</div>`;
+    }
+
+    const fmtMm = (val) => (typeof val === "number" && Number.isFinite(val) ? `${Math.round(val)} mm` : "N/A");
+    const fmtM2 = (val) => (typeof val === "number" && Number.isFinite(val) ? `${val.toFixed(2)} m2` : "N/A");
+
+    const ruleStatus = (checkObj, violBool, hasMeasurement) => {
+      if (!statusInfo.isFloorPlan) return "na";
+      if (checkObj && checkObj.status) {
+        const s = String(checkObj.status).toUpperCase();
+        if (s === "FAIL") return "fail";
+        if (s === "PASS") return "pass";
+        return "na";
+      }
+      if (violBool) return "fail";
+      return hasMeasurement ? "pass" : "na";
+    };
+
+    const ruleRows = [
+      {
+        name: "Dead-End Exit Path (FS Code 2011)",
+        st: ruleStatus(checks?.fire_safety_deadend, v.FS_B11_2_DEADEND, m.deadend_walkable_mm != null),
+        val: fmtMm(m.deadend_walkable_mm),
+      },
+      {
+        name: "Total Exit Travel Path (FS Code 2011)",
+        st: ruleStatus(null, v.FS_B11_3_TOTAL, m.total_walkable_mm != null),
+        val: fmtMm(m.total_walkable_mm),
+      },
+      {
+        name: "Open-Door Hallway Width (FS Code 2011)",
+        st: ruleStatus(checks?.fire_safety_corridor_width, v.FS_B2_CORRIDOR_SWING, m.min_corridor_clear_after_swing_mm != null),
+        val: fmtMm(m.min_corridor_clear_after_swing_mm),
+      },
+      {
+        name: "Wheelchair Space & Door Width (BFA 2008)",
+        st: ruleStatus(checks?.bfa_door_width, v.BFA_DIV9_TURNING, m.max_inscribed_turning_square_mm != null || m.min_door_clear_width_mm != null),
+        val: m.min_door_clear_width_mm != null ? fmtMm(m.min_door_clear_width_mm) : fmtMm(m.max_inscribed_turning_square_mm),
+      },
+      {
+        name: "Subdivided Flat Min Area >= 8.00 m2 (Cap. 658)",
+        st: ruleStatus(checks?.cap658_min_area, v.BHU_CAP658_AREA, m.min_sdu_net_area_m2 != null),
+        val: fmtM2(m.min_sdu_net_area_m2),
+      },
+    ];
+
+    const rulesHtml = `<div class="cb-rule-mini-list">${ruleRows.map((r) => {
+      const badgeCls = r.st === "pass" ? "cb-pill-ok" : (r.st === "fail" ? "cb-pill-fail" : "cb-pill-na");
+      const badgeTxt = r.st === "pass" ? "PASS" : (r.st === "fail" ? "FAIL" : "N/A");
+      return `
+        <div class="cb-rule-mini ${r.st}">
+          <div><strong>${escHtml(r.name)}</strong><div style="color:#475569;font-size:11px;">Measured: ${escHtml(r.val)}</div></div>
+          <span class="cb-status-pill ${badgeCls}">${badgeTxt}</span>
+        </div>
+      `;
+    }).join("")}</div>`;
+
+    return `
+      <div class="cb-step2">
+        <div class="cb-step-head">
+          <span class="cb-step-title">Step 2: Hong Kong Building Rules Check</span>
+          <span class="cb-status-pill ${verdictCls}">Verdict: ${escHtml(verdict)}</span>
+        </div>
+        ${noteHtml}
+        <div class="cb-grid" style="margin-top:4px;">
+          <div class="cb-kpi"><div class="k">Compliance Verdict</div><div class="v" style="color:${verdictColor};">${escHtml(verdict)}</div></div>
+          <div class="cb-kpi"><div class="k">Rules Failed</div><div class="v" style="color:${verdictColor};">${statusInfo.isFloorPlan ? `${issues} / 5` : "N/A"}</div></div>
+          <div class="cb-kpi"><div class="k">Dead-End Path</div><div class="v">${escHtml(fmtMm(m.deadend_walkable_mm))}</div></div>
+          <div class="cb-kpi"><div class="k">Open-Door Hallway</div><div class="v">${escHtml(fmtMm(m.min_corridor_clear_after_swing_mm))}</div></div>
+          <div class="cb-kpi"><div class="k">Flat Net Area</div><div class="v">${escHtml(fmtM2(m.min_sdu_net_area_m2))}</div></div>
+        </div>
+        ${rulesHtml}
       </div>
     `;
   }
@@ -609,26 +858,18 @@
             body: JSON.stringify(reqBody),
           });
         }
-        const m = data.measurements || {};
-        const issues = Number(data.compliance_issues_caught || 0);
-        const issueColor = issues === 0 ? "#047857" : "#b91c1c";
-        const scenText = fileObj ? `Your Uploaded File: ${escHtml(data.file_name || data.filename || fileObj.name)}` : `Scenario: ${escHtml(data.scenario_label || activeLabel)}`;
-        const step1Html = renderStep1Ingestion(data.step1_extraction || data.step1_ingestion);
+        const scenText = fileObj ? `Uploaded File: ${escHtml(data.file_name || data.filename || fileObj.name)}` : `Sample Plan: ${escHtml(data.scenario_label || activeLabel)}`;
+        const step1Html = renderPlanProofStep1(data);
+        const step2Html = renderPlanProofStep2(data);
         box.innerHTML = `
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-            <div><strong>Engine:</strong> ${escHtml(data.solver_engine)} &bull; <strong>${scenText}</strong> &bull; Check Time: <strong>${escHtml(data.latency_ms)} ms</strong></div>
+            <div><strong>${scenText}</strong> &bull; Check Time: <strong>${escHtml(data.latency_ms ?? "N/A")} ms</strong> &bull; Report ID: <code>${escHtml(data.report_id)}</code></div>
             <div class="cb-group">
-              <a class="cb-btn cb-btn-accent" href="${escHtml(data.pdf_url)}" target="_blank" download>Download PDF Compliance Report</a>
+              <a class="cb-btn cb-btn-accent" href="${escHtml(data.pdf_url)}" target="_blank" download>Download PDF Report</a>
             </div>
           </div>
-          <div class="cb-grid">
-            <div class="cb-kpi"><div class="k">Rule Breaches Caught</div><div class="v" style="color:${issueColor};">${issues} / 5</div></div>
-            <div class="cb-kpi"><div class="k">Dead-End Path</div><div class="v">${escHtml(m.deadend_walkable_mm ?? "N/A")} mm</div></div>
-            <div class="cb-kpi"><div class="k">Door Clearance</div><div class="v">${escHtml(m.min_corridor_clear_after_swing_mm ?? "N/A")} mm</div></div>
-            <div class="cb-kpi"><div class="k">Flat Net Area</div><div class="v">${escHtml(m.min_sdu_net_area_m2 ?? "N/A")} m2</div></div>
-            <div class="cb-kpi"><div class="k">Report ID</div><div class="v"><code>${escHtml(data.report_id)}</code></div></div>
-          </div>
           ${step1Html}
+          ${step2Html}
         `;
       } else if (PRODUCT === "rosterproof") {
         if (fileObj) {
