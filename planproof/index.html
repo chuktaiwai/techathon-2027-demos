@@ -275,7 +275,7 @@
     <a href="../">&larr; Demo Hub</a>
     <span style="margin:0 10px;color:#64748b;">|</span>
     <span class="pill">LOCAL FLOOR-PLAN CHECKER</span>
-    <span style="margin-left:8px;">Your drawings stay on your computer. Exact 2D AutoCAD .dxf millimeter measurements in your browser.</span>
+    <span style="margin-left:8px;">Local .dxf checks in your browser, plus Cloud upload for CAD (.dxf), HK floor plan PDFs (.pdf), and sketches/photos (.png/.jpg).</span>
   </div>
   <div id="perf-badge" style="font-family:ui-monospace,monospace;font-size:12px;color:#a7f3d0;">Ready</div>
 </div>
@@ -308,11 +308,12 @@
 
   <div class="drop-zone" id="drop-zone">
     <div>
-      <strong>Drag and drop any AutoCAD .dxf floor plan here</strong> to check walls, doors, columns, and corridors locally (auto-matches messy architect layer names).
+      <strong>Drag and drop a floor plan here</strong>: CAD (.dxf), Hong Kong floor plan PDF (.pdf), or hand-drawn/photographed sketch (.png / .jpg).<br>
+      <span style="font-size:12px;">可上載 CAD (.dxf)、香港平面圖 PDF (.pdf)，或手繪／拍攝草圖 (.png / .jpg)。.dxf 可直接在本地檢查，PDF 及圖片會自動送往雲端分析。</span>
     </div>
     <div>
-      <input type="file" id="dxf-file-input" accept=".dxf,.txt" style="display:none" onchange="handleFileSelect(event)">
-      <button class="btn" onclick="document.getElementById('dxf-file-input').click()">Choose Local .dxf File</button>
+      <input type="file" id="dxf-file-input" accept=".dxf,.pdf,.png,.jpg,.jpeg,.webp,.txt" style="display:none" onchange="handleFileSelect(event)">
+      <button class="btn" onclick="document.getElementById('dxf-file-input').click()">Choose Floor Plan (.dxf / .pdf / .png / .jpg)</button>
     </div>
   </div>
 
@@ -1743,9 +1744,26 @@ function toggleCompare() {
   if (currentAudit) renderAudit(currentAudit);
 }
 
-function handleFileSelect(evt) {
-  const file = evt.target.files[0];
+function handleUploadedPlanFile(file) {
   if (!file) return;
+  const ext = (file.name.split(".").pop() || "").toLowerCase();
+  const cloudFormats = ["pdf", "png", "jpg", "jpeg", "webp"];
+  if (cloudFormats.includes(ext)) {
+    if (typeof window.__CLOUD_BRIDGE_RUN_FILE__ === "function") {
+      window.__CLOUD_BRIDGE_RUN_FILE__(file);
+      const panel = document.getElementById("cloud-solver-panel");
+      if (panel && typeof panel.scrollIntoView === "function") {
+        panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+    } else {
+      const warnEl = document.getElementById("warn-banner");
+      if (warnEl) {
+        warnEl.textContent = "PDF and image floor plans (.pdf / .png / .jpg) require the Live Cloud Checker above.";
+        warnEl.classList.add("visible");
+      }
+    }
+    return;
+  }
   const reader = new FileReader();
   reader.onload = e => {
     layerOverrides = {};
@@ -1760,6 +1778,11 @@ function handleFileSelect(evt) {
   reader.readAsText(file);
 }
 
+function handleFileSelect(evt) {
+  const file = evt.target.files[0];
+  handleUploadedPlanFile(file);
+}
+
 const dz = document.getElementById("drop-zone");
 dz.addEventListener("dragover", e => { e.preventDefault(); dz.classList.add("dragover"); });
 dz.addEventListener("dragleave", () => dz.classList.remove("dragover"));
@@ -1767,19 +1790,7 @@ dz.addEventListener("drop", e => {
   e.preventDefault();
   dz.classList.remove("dragover");
   const file = e.dataTransfer.files[0];
-  if (file) {
-    const reader = new FileReader();
-    reader.onload = ev => {
-      layerOverrides = {};
-      currentPresetKey = "CUSTOM";
-      selectedRuleKey = null;
-      currentDxfText = ev.target.result;
-      document.querySelectorAll('[id^="pre-"]').forEach(b => b.classList.remove("active"));
-      const occ = document.getElementById("occ-select").value;
-      renderAudit(runAudit(currentDxfText, occ, "Local DXF: " + file.name));
-    };
-    reader.readAsText(file);
-  }
+  handleUploadedPlanFile(file);
 });
 
 function downloadCurrentDxf() {

@@ -13,8 +13,8 @@
     planproof: {
       name: "PlanProof HK (Solo AP HK$299/mo | SME Studio HK$899/mo)",
       price: "HK$299/mo (Solo AP / Designer) | HK$899/mo (SME Studio, up to 5 seats)",
-      accept: ".dxf",
-      fileLabel: "Upload .dxf to Live Cloud Checker",
+      accept: ".dxf,.pdf,.png,.jpg,.jpeg,.webp",
+      fileLabel: "Upload Floor Plan (.dxf / .pdf / .png / .jpg)",
       defaultPreset: "V10",
       defaultLabel: "Subdivided Flat Bay-Window & UBW Trap (7.87 m2 < 8.00 m2 Limit)",
     },
@@ -58,6 +58,10 @@
       tierPro: "Test Pro Mode",
       tierFree: "Free Trial",
       unlimited: "Unlimited",
+      planproofUploadBtn: "Upload Floor Plan (.dxf / .pdf / .png / .jpg)",
+      planproofEngineSub: "Upload CAD (.dxf), Hong Kong floor plan PDFs (.pdf), or hand-drawn/photographed sketches (.png/.jpg), or run a preset below.",
+      planproofReadyPrompt: (label) =>
+        `Click <strong>Run Live Cloud Check</strong> or upload CAD (.dxf), a Hong Kong floor plan PDF (.pdf), or a hand-drawn/photographed sketch (.png/.jpg) to check <strong>${label}</strong>.`,
     },
     "zh-hk": {
       checking: "正在連線至雲端伺服器...",
@@ -76,6 +80,10 @@
       tierPro: "測試專業版",
       tierFree: "免費試用",
       unlimited: "無限次",
+      planproofUploadBtn: "上載平面圖 (.dxf / .pdf / .png / .jpg)",
+      planproofEngineSub: "可上載 CAD (.dxf)、香港平面圖 PDF (.pdf)，或手繪／拍攝草圖 (.png/.jpg)，亦可直接測試下方範例。",
+      planproofReadyPrompt: (label) =>
+        `點擊 <strong>Run Live Cloud Check</strong>，或上載 CAD (.dxf)、香港平面圖 PDF (.pdf) 或手繪／拍攝草圖 (.png/.jpg) 以檢查 <strong>${label}</strong>。`,
     },
     "zh-cn": {
       checking: "正在连接至云服务器...",
@@ -94,6 +102,10 @@
       tierPro: "测试专业版",
       tierFree: "免费试用",
       unlimited: "无限次",
+      planproofUploadBtn: "上传平面图 (.dxf / .pdf / .png / .jpg)",
+      planproofEngineSub: "可上传 CAD (.dxf)、香港平面图 PDF (.pdf)，或手绘／拍摄草图 (.png/.jpg)，也可直接测试下方样例。",
+      planproofReadyPrompt: (label) =>
+        `点击 <strong>Run Live Cloud Check</strong>，或上传 CAD (.dxf)、香港平面图 PDF (.pdf) 或手绘／拍摄草图 (.png/.jpg) 以检查 <strong>${label}</strong>。`,
     },
   };
 
@@ -227,14 +239,109 @@
         display: inline-block; background: #fef3c7; color: #92400e; border: 1px solid #f59e0b;
         padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 800; margin-bottom: 10px;
       }
+      .cb-step1 {
+        margin-top: 10px; padding: 10px 12px; background: #f8fafc;
+        border: 1px solid #cbd5e1; border-radius: 8px; font-size: 12px; color: #0f172a;
+      }
+      .cb-step1-head {
+        display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+        gap: 8px; margin-bottom: 8px; font-weight: 800; color: #0369a1;
+      }
+      .cb-step1-rooms {
+        display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px;
+      }
+      .cb-room-chip {
+        background: #ffffff; border: 1px solid #cbd5e1; border-radius: 6px;
+        padding: 4px 8px; font-size: 11.5px; font-weight: 700; color: #0f172a;
+      }
+      .cb-step1-warn {
+        margin-top: 8px; padding: 7px 10px; background: #fef3c7;
+        border: 1px solid #f59e0b; border-radius: 6px; color: #92400e; font-size: 11.5px;
+      }
     `;
     document.head.appendChild(style);
+  }
+
+  function escHtml(str) {
+    return String(str ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function renderStep1Ingestion(ing) {
+    if (!ing || typeof ing !== "object") return "";
+    const fmtRaw = ing.input_format || ing.format || ing.source_type || "Unknown";
+    const fmtUpper = String(fmtRaw).toUpperCase();
+    const isPdf = fmtUpper.includes("PDF") || ing.selected_pdf_page != null || ing.pdf_page != null || ing.selected_page != null;
+    const pageNum = ing.selected_pdf_page ?? ing.pdf_page ?? ing.selected_page ?? ing.page_number;
+    const totalPages = ing.total_pages ?? ing.total_pdf_pages ?? ing.pdf_pages_total ?? ing.page_count;
+    const pageText = pageNum != null ? (totalPages ? `Page ${pageNum} / ${totalPages}` : `Page ${pageNum}`) : "N/A";
+    const units = ing.detected_units || ing.scale_or_units || ing.units || ing.scale_units || "N/A";
+    const confRaw = ing.confidence ?? ing.overall_confidence ?? ing.confidence_score;
+    let confText = "N/A";
+    if (typeof confRaw === "number" && Number.isFinite(confRaw)) {
+      confText = confRaw <= 1 ? `${Math.round(confRaw * 100)}%` : `${Math.round(confRaw)}%`;
+    } else if (confRaw != null && String(confRaw).trim() !== "") {
+      confText = String(confRaw);
+    }
+    const rooms = Array.isArray(ing.rooms)
+      ? ing.rooms
+      : (Array.isArray(ing.extracted_rooms) ? ing.extracted_rooms : []);
+    const warnings = Array.isArray(ing.warnings)
+      ? ing.warnings
+      : (Array.isArray(ing.notes) ? ing.notes : []);
+
+    const roomHtml = rooms.length
+      ? `<div class="cb-step1-rooms">${rooms.map((r, idx) => {
+          const rName = r.name || r.label || r.room_name || r.id || `Room ${idx + 1}`;
+          const rArea = r.area_m2 ?? r.net_area_m2 ?? r.area;
+          const areaStr = (typeof rArea === "number" && Number.isFinite(rArea))
+            ? `${rArea.toFixed(2)} m2`
+            : (rArea != null ? `${rArea} m2` : "N/A");
+          return `<span class="cb-room-chip">${escHtml(rName)}: <strong>${escHtml(areaStr)}</strong></span>`;
+        }).join("")}</div>`
+      : `<div style="margin-top:6px;color:#475569;font-size:11.5px;">No individual room polygons extracted in Step 1.</div>`;
+
+    const warnHtml = warnings.length
+      ? `<div class="cb-step1-warn"><strong>Warnings / Notes:</strong> ${warnings.map((w) => escHtml(w)).join(" &bull; ")}</div>`
+      : "";
+
+    const summaryHtml = ing.plain_english_summary
+      ? `<div style="margin-top:8px;color:#0f172a;font-size:12px;">${escHtml(ing.plain_english_summary)}</div>`
+      : "";
+
+    return `
+      <div class="cb-step1">
+        <div class="cb-step1-head">
+          <span>Step 1 Floor-Plan Reading (Input Conversion / 圖紙讀取結果)</span>
+          <span style="font-size:11px;color:#475569;font-weight:700;">Confidence: ${escHtml(confText)}</span>
+        </div>
+        <div class="cb-grid" style="margin-top:4px;">
+          <div class="cb-kpi"><div class="k">Input Format</div><div class="v" style="font-size:13.5px;">${escHtml(fmtUpper)}</div></div>
+          ${isPdf ? `<div class="cb-kpi"><div class="k">Selected PDF Page</div><div class="v" style="font-size:13.5px;">${escHtml(pageText)}</div></div>` : ""}
+          <div class="cb-kpi"><div class="k">Detected Units</div><div class="v" style="font-size:13.5px;">${escHtml(units)}</div></div>
+          <div class="cb-kpi"><div class="k">Rooms Found</div><div class="v" style="font-size:13.5px;">${rooms.length}</div></div>
+          <div class="cb-kpi"><div class="k">Confidence</div><div class="v" style="font-size:13.5px;">${escHtml(confText)}</div></div>
+        </div>
+        ${summaryHtml}
+        ${roomHtml}
+        ${warnHtml}
+      </div>
+    `;
   }
 
   function renderReadyPrompt() {
     const box = document.getElementById("cb-result-box");
     if (!box) return;
-    const label = state.scenarioLabel || PRODUCT_META[PRODUCT]?.defaultLabel || "Current Scenario";
+    const tr = t();
+    const label = escHtml(state.scenarioLabel || PRODUCT_META[PRODUCT]?.defaultLabel || "Current Scenario");
+    if (PRODUCT === "planproof" && typeof tr.planproofReadyPrompt === "function") {
+      box.innerHTML = tr.planproofReadyPrompt(label);
+      return;
+    }
     box.innerHTML = `Click <strong>Run Live Cloud Check</strong> or upload a file to run the cloud solver on the currently selected scenario (<strong>${label}</strong>).`;
   }
 
@@ -324,12 +431,12 @@
         <div class="cb-panel-head">
           <div>
             <div class="cb-panel-title">Live Cloud Math Engine (${meta.name})</div>
-            <div style="font-size:12px;color:#475569;" id="cb-engine-sub">Runs our live Cloud Demo Server on the selected scenario below (or your uploaded file) and builds downloadable PDF reports.</div>
+            <div style="font-size:12px;color:#475569;" id="cb-engine-sub">${PRODUCT === "planproof" ? tr.planproofEngineSub : "Runs our live Cloud Demo Server on the selected scenario below (or your uploaded file) and builds downloadable PDF reports."}</div>
           </div>
           <div class="cb-group">
             ${PRODUCT === "planproof" ? `<a class="cb-btn" id="cb-sample-dxf-link" href="${API_BASE}/planproof/sample.dxf?preset=${encodeURIComponent(state.preset || "V10")}" download>Download Sample .dxf</a>` : ""}
             <input type="file" id="cb-file-input" accept="${meta.accept}" style="display:none">
-            <button class="cb-btn" id="cb-btn-upload">${meta.fileLabel}</button>
+            <button class="cb-btn" id="cb-btn-upload">${PRODUCT === "planproof" ? tr.planproofUploadBtn : meta.fileLabel}</button>
             <button class="cb-btn cb-btn-accent" id="cb-btn-run">Run Live Cloud Check</button>
           </div>
         </div>
@@ -505,21 +612,23 @@
         const m = data.measurements || {};
         const issues = Number(data.compliance_issues_caught || 0);
         const issueColor = issues === 0 ? "#047857" : "#b91c1c";
-        const scenText = fileObj ? `Your Uploaded File: ${data.file_name || data.filename}` : `Scenario: ${data.scenario_label || activeLabel}`;
+        const scenText = fileObj ? `Your Uploaded File: ${escHtml(data.file_name || data.filename || fileObj.name)}` : `Scenario: ${escHtml(data.scenario_label || activeLabel)}`;
+        const step1Html = renderStep1Ingestion(data.step1_extraction || data.step1_ingestion);
         box.innerHTML = `
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-            <div><strong>Engine:</strong> ${data.solver_engine} &bull; <strong>${scenText}</strong> &bull; Check Time: <strong>${data.latency_ms} ms</strong></div>
+            <div><strong>Engine:</strong> ${escHtml(data.solver_engine)} &bull; <strong>${scenText}</strong> &bull; Check Time: <strong>${escHtml(data.latency_ms)} ms</strong></div>
             <div class="cb-group">
-              <a class="cb-btn cb-btn-accent" href="${data.pdf_url}" target="_blank" download>Download PDF Compliance Report</a>
+              <a class="cb-btn cb-btn-accent" href="${escHtml(data.pdf_url)}" target="_blank" download>Download PDF Compliance Report</a>
             </div>
           </div>
           <div class="cb-grid">
             <div class="cb-kpi"><div class="k">Rule Breaches Caught</div><div class="v" style="color:${issueColor};">${issues} / 5</div></div>
-            <div class="cb-kpi"><div class="k">Dead-End Path</div><div class="v">${m.deadend_walkable_mm ?? "N/A"} mm</div></div>
-            <div class="cb-kpi"><div class="k">Door Clearance</div><div class="v">${m.min_corridor_clear_after_swing_mm ?? "N/A"} mm</div></div>
-            <div class="cb-kpi"><div class="k">Flat Net Area</div><div class="v">${m.min_sdu_net_area_m2 ?? "N/A"} m2</div></div>
-            <div class="cb-kpi"><div class="k">Report ID</div><div class="v"><code>${data.report_id}</code></div></div>
+            <div class="cb-kpi"><div class="k">Dead-End Path</div><div class="v">${escHtml(m.deadend_walkable_mm ?? "N/A")} mm</div></div>
+            <div class="cb-kpi"><div class="k">Door Clearance</div><div class="v">${escHtml(m.min_corridor_clear_after_swing_mm ?? "N/A")} mm</div></div>
+            <div class="cb-kpi"><div class="k">Flat Net Area</div><div class="v">${escHtml(m.min_sdu_net_area_m2 ?? "N/A")} m2</div></div>
+            <div class="cb-kpi"><div class="k">Report ID</div><div class="v"><code>${escHtml(data.report_id)}</code></div></div>
           </div>
+          ${step1Html}
         `;
       } else if (PRODUCT === "rosterproof") {
         if (fileObj) {
@@ -628,6 +737,18 @@
     renderStatusBadge();
     renderImpact();
     renderUserStatus();
+    if (PRODUCT === "planproof") {
+      const tr = t();
+      const upBtn = document.getElementById("cb-btn-upload");
+      const subEl = document.getElementById("cb-engine-sub");
+      if (upBtn) upBtn.textContent = tr.planproofUploadBtn;
+      if (subEl) subEl.textContent = tr.planproofEngineSub;
+      if (!state.lastReport) renderReadyPrompt();
+    }
+  };
+
+  window.__CLOUD_BRIDGE_RUN_FILE__ = function (fileObj) {
+    if (fileObj) runCloudSolver(fileObj);
   };
 
   window.__CLOUD_BRIDGE_SYNC_SCENARIO__ = function (presetKey, label) {
